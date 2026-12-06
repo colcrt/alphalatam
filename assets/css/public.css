@@ -549,6 +549,14 @@
     border-radius: 0.75rem;
 }
 
+.post-content .embed-wrapper video {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    background: #000;
+    display: block;
+}
+
 /* Twitter/X tweets — natural height */
 .post-content .embed-wrapper.embed-twitter iframe,
 .post-content .embed-wrapper.embed-twitter blockquote {
@@ -768,6 +776,16 @@ html.dark {
 }
 .seccion-empuje.seccion-bg-lavanda p {
     color: #4338ca;
+}
+.seccion-empuje.seccion-bg-rosa {
+    background: #fff1f2;
+    border-bottom-color: #fecdd3;
+}
+.seccion-empuje.seccion-bg-rosa h2 {
+    color: #881337;
+}
+.seccion-empuje.seccion-bg-rosa p {
+    color: #be123c;
 }
 .seccion-empuje::before {
     content: '';

@@ -22,7 +22,7 @@ header('Content-Type: text/html; charset=utf-8');
     <meta name="csrf-token" content="<?= csrf_token() ?>">
 
     <!-- Tailwind CSS (pre-compiled) -->
-    <link rel="stylesheet" href="<?= asset('assets/css/tailwind-admin.css') ?>?v=20260724">
+    <link rel="stylesheet" href="<?= asset('assets/css/tailwind-admin.css') ?>?v=20260811">
 
     <!-- Google Fonts (non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

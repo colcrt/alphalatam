@@ -100,7 +100,7 @@ class BlogApiController
 
             $validador = Validator::make($datos, [
                 'titulo' => 'required|string|min:2|max:255',
-                'tipo' => 'required|string|in:noticia,opinion,investigacion',
+                'tipo' => 'required|string|in:noticia,opinion,investigacion,redes_sociales',
                 'categoria_id' => 'nullable|numeric',
                 'status' => 'nullable|string|in:borrador,publicado',
                 'destacado' => 'nullable|boolean',
@@ -163,7 +163,7 @@ class BlogApiController
 
             $validador = Validator::make($datos, [
                 'titulo' => 'required|string|min:2|max:255',
-                'tipo' => 'sometimes|required|string|in:noticia,opinion,investigacion',
+                'tipo' => 'sometimes|required|string|in:noticia,opinion,investigacion,redes_sociales',
                 'categoria_id' => 'nullable|numeric',
                 'status' => 'nullable|string|in:borrador,publicado',
                 'destacado' => 'nullable|boolean',

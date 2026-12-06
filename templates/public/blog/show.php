@@ -5,11 +5,13 @@ $tipoLabelMap = [
     'noticia' => 'Noticia',
     'opinion' => 'Opinión',
     'investigacion' => 'Investigación',
+    'redes_sociales' => 'Redes Sociales',
 ];
 $tipoBadgeMap = [
     'noticia' => 'bg-brand-700 text-white dark:bg-brand-900 dark:text-brand-100',
     'opinion' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
     'investigacion' => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+    'redes_sociales' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
 ];
 
 ob_start();
@@ -140,6 +142,49 @@ ob_start();
     </div>
 </section>
 <?php endif; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var allowed = [
+        'youtube.com', 'youtube-nocookie.com', 'm.youtube.com', 'youtu.be',
+        'player.vimeo.com', 'vimeo.com',
+        'open.spotify.com', 'w.soundcloud.com', 'soundcloud.com',
+        'platform.twitter.com', 'publish.twitter.com',
+        'www.tiktok.com', 'www.instagram.com', 'facebook.com', 'www.facebook.com',
+        'reddit.com', 'embed.reddit.com', 'www.reddit.com',
+        'player.twitch.tv', 'twitch.tv', 'giphy.com', 'media.giphy.com'
+    ];
+    function hostPermitido(url, mismoOrigenPermitido) {
+        try {
+            var u = new URL(url, window.location.origin);
+            if (mismoOrigenPermitido && u.origin === window.location.origin) return true;
+            var h = u.hostname.toLowerCase();
+            return allowed.some(function (a) { return h === a || h.endsWith('.' + a); });
+        } catch (e) { return false; }
+    }
+    document.querySelectorAll('.post-content [data-embed-content]').forEach(function (div) {
+        var html = div.getAttribute('data-embed-content');
+        if (!html) return;
+        div.removeAttribute('data-embed-content');
+        // La fuente de verdad es el contenido del atributo data-embed-content.
+        // Los hijos actuales (span/BOM/video vacio) son vestigios corruptos que
+        // deja la re-serializacion de Quill, asi que se repuebla siempre desde
+        // el atributo para materializar el video/imagen/iframe real.
+        div.innerHTML = html;
+        div.querySelectorAll('script, iframe[src], video[src], video source[src], img[src], object, embed').forEach(function (el) {
+            if (el.tagName === 'SCRIPT' || el.tagName === 'OBJECT' || el.tagName === 'EMBED') { el.remove(); return; }
+            var src = el.getAttribute('src') || '';
+            if (el.tagName === 'IFRAME') {
+                if (!hostPermitido(src, false)) el.remove();
+            } else if (el.tagName === 'IMG') {
+                if (!hostPermitido(src, true)) el.remove();
+            } else {
+                if (!hostPermitido(src, true)) el.remove();
+            }
+        });
+    });
+});
+</script>
 
 <?php
 $content = ob_get_clean();

@@ -23,6 +23,7 @@ class HomeController
             ->where('id', '!=', $estelarId)
             ->where('interes', '!=', 1)
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->limit(11)->get();
 
         $opinionRecientes = Connection::table('blog_posts')
@@ -32,6 +33,7 @@ class HomeController
             ->where('id', '!=', $estelarId)
             ->where('interes', '!=', 1)
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->limit(12)->get();
 
         $investigacionesRecientes = Connection::table('blog_posts')
@@ -41,7 +43,18 @@ class HomeController
             ->where('id', '!=', $estelarId)
             ->where('interes', '!=', 1)
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->limit(10)->get();
+
+        $redesSocialesRecientes = Connection::table('blog_posts')
+            ->where('tipo', 'redes_sociales')
+            ->where('status', 'publicado')
+            ->whereNull('deleted_at')
+            ->where('id', '!=', $estelarId)
+            ->where('interes', '!=', 1)
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(6)->get();
 
         $interesRecientes = Connection::table('blog_posts')
             ->where('interes', 1)
@@ -87,6 +100,7 @@ class HomeController
             'noticiasRecientes' => $noticiasRecientes,
             'opinionRecientes' => $opinionRecientes,
             'investigacionesRecientes' => $investigacionesRecientes,
+            'redesSocialesRecientes' => $redesSocialesRecientes,
             'interesRecientes' => $interesRecientes,
             'estelar' => $estelar,
             'encuesta' => $encuesta,

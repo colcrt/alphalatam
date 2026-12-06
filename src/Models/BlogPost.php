@@ -89,6 +89,7 @@ class BlogPost extends Model
             'noticia' => 'Noticia',
             'opinion' => 'Artículo de Opinión',
             'investigacion' => 'Investigación',
+            'redes_sociales' => 'Redes Sociales',
         ];
     }
 }

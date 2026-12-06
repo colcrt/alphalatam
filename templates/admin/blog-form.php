@@ -87,6 +87,7 @@ ob_start();
                                         <option value="noticia" <?= $current === 'noticia' ? 'selected' : '' ?>>Noticia</option>
                                         <option value="opinion" <?= $current === 'opinion' ? 'selected' : '' ?>>Artículo de Opinión</option>
                                         <option value="investigacion" <?= $current === 'investigacion' ? 'selected' : '' ?>>Investigación</option>
+                                        <option value="redes_sociales" <?= $current === 'redes_sociales' ? 'selected' : '' ?>>Redes Sociales</option>
                                     </select>
                                 </div>
                                 <div>

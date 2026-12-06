@@ -48,6 +48,9 @@ const app = createApp({
         const imagenPreview = ref('');
         const mediaPreview = ref('');
         const mediaPreviewTipo = ref('');
+        const mediaPortadaPath = ref('');
+        const mediaPortadaTipo = ref('');
+        const imagenPortadaPath = ref('');
         let quillEditor = null;
 
         // Embed modal state
@@ -74,7 +77,8 @@ const app = createApp({
                     { key: 'tipo', label: 'Tipo', type: 'select', options: [
                         { value: 'noticia', label: 'Noticia' },
                         { value: 'opinion', label: 'Artículo de Opinión' },
-                        { value: 'investigacion', label: 'Investigación' }
+                        { value: 'investigacion', label: 'Investigación' },
+                        { value: 'redes_sociales', label: 'Redes Sociales' }
                     ], required: true, tab: 'general' },
                     { key: 'categoria_id', label: 'Categoría', type: 'select', options: [], tab: 'general' },
                     { key: 'status', label: 'Estado', type: 'select', options: [
@@ -151,7 +155,8 @@ const app = createApp({
             { value: '', label: 'Todos' },
             { value: 'noticia', label: 'Noticia' },
             { value: 'opinion', label: 'Opinión' },
-            { value: 'investigacion', label: 'Investigación' }
+            { value: 'investigacion', label: 'Investigación' },
+            { value: 'redes_sociales', label: 'Redes Sociales' }
         ];
 
         const extraFilter = ref('');
@@ -375,6 +380,9 @@ const app = createApp({
             imagenPreview.value = item.imagen_destacada_path ? '/uploads/' + item.imagen_destacada_path : '';
             mediaPreview.value = item.media_destacada_path ? '/uploads/' + item.media_destacada_path : '';
             mediaPreviewTipo.value = item.media_destacada_tipo === 'video' ? 'video' : (item.media_destacada_path ? 'gif' : '');
+            mediaPortadaPath.value = item.media_destacada_path ? '/uploads/' + item.media_destacada_path : '';
+            mediaPortadaTipo.value = item.media_destacada_tipo === 'video' ? 'video' : 'gif';
+            imagenPortadaPath.value = item.imagen_destacada_path ? '/uploads/' + item.imagen_destacada_path : '';
             tab.value = 'general';
             view.value = 'form';
             refreshLucideIcons();
@@ -398,6 +406,9 @@ const app = createApp({
             imagenPreview.value = '';
             mediaPreview.value = '';
             mediaPreviewTipo.value = '';
+            mediaPortadaPath.value = '';
+            mediaPortadaTipo.value = '';
+            imagenPortadaPath.value = '';
             tab.value = 'general';
         }
 
@@ -443,7 +454,8 @@ const app = createApp({
             const map = {
                 noticia: 'Noticia',
                 opinion: 'Opinión',
-                investigacion: 'Investigación'
+                investigacion: 'Investigación',
+                redes_sociales: 'Redes Sociales'
             };
             return map[tipo] || tipo;
         }
@@ -576,9 +588,21 @@ const app = createApp({
             }
         }
 
+        // Serializa el contenido del editor. Para los blots embed (data-embed)
+        // se conserva SOLO el atributo data-embed-content, limpiando los hijos
+        // (span/video de vista previa). Asi el HTML guardado no arrastra copias
+        // duplicadas que el sanitizador pudiera alterar al guardar.
+        function serializarContenido() {
+            if (!quillEditor) return '';
+            quillEditor.root.querySelectorAll('[data-embed]').forEach(function (el) {
+                el.innerHTML = '';
+            });
+            return quillEditor.root.innerHTML;
+        }
+
         function syncQuillContent() {
             if (quillEditor) {
-                formData.contenido = quillEditor.root.innerHTML;
+                formData.contenido = serializarContenido();
             }
         }
 
@@ -647,8 +671,30 @@ const app = createApp({
 
             const range = quillEditor.getSelection(true);
             quillEditor.insertEmbed(range.index, 'embed-content', embedPreview.value);
-            syncQuillContent();
+            if (quillEditor) formData.contenido = quillEditor.root.innerHTML;
             closeEmbedModal();
+        }
+
+        function insertarPortadaEnContenido() {
+            if (!quillEditor) return;
+
+            let html = '';
+            if (mediaPortadaPath.value && mediaPortadaTipo.value === 'video') {
+                html = '<video controls playsinline class="post-video" src="' + mediaPortadaPath.value + '"></video>';
+            } else if (mediaPortadaPath.value) {
+                html = '<img src="' + mediaPortadaPath.value + '" alt="Media del artículo">';
+            } else if (imagenPortadaPath.value) {
+                html = '<img src="' + imagenPortadaPath.value + '" alt="Imagen destacada">';
+            }
+
+            if (!html) {
+                showMessage('Este artículo no tiene video ni imagen de portada.', 'warning');
+                return;
+            }
+
+            const range = quillEditor.getSelection(true);
+            quillEditor.insertEmbed(range.index, 'embed-content', html);
+            if (quillEditor) formData.contenido = quillEditor.root.innerHTML;
         }
 
         let searchTimeout;
@@ -707,7 +753,8 @@ const app = createApp({
             publishItem, editItem, createItem, cancelForm, resetForm,
             statusBadgeClass, statusLabel, tipoLabel, truncate,
             getCellValue, fieldLabel, tabLabel, getFieldOptions, handleFileSelect,
-            openEmbedModal, closeEmbedModal, resolveEmbed, insertEmbed
+            openEmbedModal, closeEmbedModal, resolveEmbed, insertEmbed, insertarPortadaEnContenido,
+            mediaPortadaPath, mediaPortadaTipo, imagenPortadaPath
         };
     }
 });

@@ -45,27 +45,29 @@ $_isLoggedIn = Auth::check();
     <?php require __DIR__ . '/../partials/seo-meta.php'; ?>
 </head>
 <body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+    <!-- LOGO CENTRAL -->
+    <div class="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <a href="<?= url('/') ?>" class="flex items-center justify-center">
+                <img src="<?= asset('uploads/web/logo.png') ?>" alt="AlphaLatam" class="dark:hidden h-16">
+                <img src="<?= asset('uploads/web/logo_blanco.png') ?>" alt="AlphaLatam" class="hidden dark:block h-16">
+            </a>
+        </div>
+    </div>
+
     <!-- NAVBAR -->
     <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-950/90 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800">
         <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Navegación principal">
             <div class="flex items-center justify-between h-16">
-                <!-- Brand -->
-                <a href="<?= url('/') ?>" class="flex items-center gap-2.5 shrink-0">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-brand-600 text-white">
-                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                    </span>
-                    <span class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">AlphaLatam</span>
-                </a>
-
                 <!-- Desktop nav -->
                 <div class="hidden md:flex items-center gap-1">
-                    <a href="<?= url('/blog?tipo=noticia') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Noticias</a>
-                    <a href="<?= url('/blog?tipo=opinion') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Opinión</a>
-                    <a href="<?= url('/blog?tipo=investigacion') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Investigaciones</a>
+                    <a href="<?= url('/blog?tipo=noticia') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Noticias</a>
+                    <a href="<?= url('/blog?tipo=opinion') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Opinión</a>
+                    <a href="<?= url('/blog?tipo=investigacion') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Investigaciones</a>
                 </div>
 
                 <!-- Search + Actions -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 ml-auto">
                     <!-- Search (desktop) -->
                     <form action="<?= esc(route('buscador.index')) ?>" method="GET" class="hidden sm:block relative">
                         <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
@@ -75,7 +77,7 @@ $_isLoggedIn = Auth::check();
 
                     <!-- Dark mode toggle -->
                     <button id="dark-toggle" type="button"
-                            class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             aria-label="Cambiar tema">
                         <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
@@ -95,7 +97,7 @@ $_isLoggedIn = Auth::check();
                     <?php endif; ?>
 
                     <!-- Mobile menu toggle -->
-                    <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Menú">
+                    <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Menú">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -104,13 +106,13 @@ $_isLoggedIn = Auth::check();
             <!-- Mobile menu -->
             <div id="mobile-menu" class="hidden md:hidden pb-4 border-t border-slate-100 dark:border-slate-800 mt-2 pt-3">
                 <div class="flex flex-col gap-1">
-                    <a href="<?= url('/blog?tipo=noticia') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Noticias</a>
-                    <a href="<?= url('/blog?tipo=opinion') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Opinión</a>
-                    <a href="<?= url('/blog?tipo=investigacion') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Investigaciones</a>
+                    <a href="<?= url('/blog?tipo=noticia') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Noticias</a>
+                    <a href="<?= url('/blog?tipo=opinion') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Opinión</a>
+                    <a href="<?= url('/blog?tipo=investigacion') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Investigaciones</a>
                     <?php if ($_isLoggedIn): ?>
-                    <a href="<?= url('/admin/dashboard') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950">Dashboard</a>
+                    <a href="<?= url('/admin/dashboard') ?>" class="px-3 py-2 text-sm font-medium text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950">Dashboard</a>
                     <?php else: ?>
-                    <a href="<?= url('/login') ?>" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Iniciar sesión</a>
+                    <a href="<?= url('/login') ?>" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Iniciar sesión</a>
                     <?php endif; ?>
                 </div>
                 <form action="<?= esc(route('buscador.index')) ?>" method="GET" class="mt-3 relative">
@@ -164,11 +166,8 @@ $_isLoggedIn = Auth::check();
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <!-- Brand -->
                 <div>
-                    <div class="flex items-center gap-2.5 mb-4">
-                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-brand-600 text-white">
-                            <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                        </span>
-                        <span class="text-lg font-extrabold text-white">AlphaLatam</span>
+                    <div class="mb-4">
+                        <img src="<?= asset('uploads/web/logo_blanco.png') ?>" alt="AlphaLatam" class="h-12">
                     </div>
                     <p class="text-sm leading-relaxed max-w-xs">Información veraz, análisis independiente y seguimiento a casos de corrupción. Datos y hechos para la ciudadanía.</p>
                 </div>

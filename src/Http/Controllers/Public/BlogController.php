@@ -26,12 +26,13 @@ class BlogController
                 'users.name as autor_nombre'
             );
 
-        if ($tipoFiltro && in_array($tipoFiltro, ['noticia', 'opinion', 'investigacion'])) {
+        if ($tipoFiltro && in_array($tipoFiltro, ['noticia', 'opinion', 'investigacion', 'redes_sociales'])) {
             $query = $query->where('blog_posts.tipo', $tipoFiltro);
         }
 
         $paginator = $query
             ->orderByDesc('blog_posts.published_at')
+            ->orderByDesc('blog_posts.id')
             ->paginate(15, $page);
 
         View::render('public.blog.index', [

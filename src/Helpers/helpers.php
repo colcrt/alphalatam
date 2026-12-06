@@ -127,7 +127,7 @@ function es_embed_video_tarjeta(string $embedHtml): bool
 
 /**
  * Media de la tarjeta de un artículo. Precedencia:
- *   1. Embed oEmbed de video (card_embed_html)  2. Media animada (GIF/MP4/WebM)  3. Imagen estática.
+ *   1. Embed oEmbed de video (card_embed_html)  2. Video  3. GIF animado  4. Imagen estática.
  * Devuelve '' si no hay nada que mostrar.
  */
 function render_card_media(array|object $post, string $contenedorClases = '', string $mediaClases = 'w-full h-full object-cover'): string
@@ -148,13 +148,13 @@ function render_card_media(array|object $post, string $contenedorClases = '', st
         return '<div class="media-card ' . esc($clasesContenedor) . '">' . $embedHtml . '</div>';
     }
 
-    if ($mediaPath !== '' && $mediaTipo === 'gif') {
-        return '<img src="' . esc(asset('uploads/' . $mediaPath)) . '" alt="' . $titulo . '" loading="lazy" decoding="async" class="' . esc($mediaClases) . '">';
-    }
-
     if ($mediaPath !== '' && $mediaTipo === 'video') {
         $poster = $imagen !== '' ? ' poster="' . esc(asset('uploads/' . $imagen)) . '"' : '';
         return '<video autoplay muted loop playsinline preload="auto"' . $poster . ' class="' . esc($mediaClases) . '"><source src="' . esc(asset('uploads/' . $mediaPath)) . '"></video>';
+    }
+
+    if ($mediaPath !== '' && $mediaTipo === 'gif') {
+        return '<img src="' . esc(asset('uploads/' . $mediaPath)) . '" alt="' . $titulo . '" loading="lazy" decoding="async" class="' . esc($mediaClases) . '">';
     }
 
     if ($imagen !== '') {

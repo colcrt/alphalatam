@@ -5,12 +5,14 @@ $tipoBadgeMap = [
     'noticia' => 'bg-brand-700 text-white dark:bg-brand-900 dark:text-brand-100',
     'opinion' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
     'investigacion' => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+    'redes_sociales' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
 ];
 
 $tipoLabelMap = [
     'noticia' => 'Noticia',
     'opinion' => 'Opinión',
     'investigacion' => 'Investigación',
+    'redes_sociales' => 'Redes Sociales',
 ];
 
 ob_start();

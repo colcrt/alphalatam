@@ -17,16 +17,15 @@ $fullPath = $backupPath . '/' . $filename;
 $pdo = Connection::pdo();
 $dbName = $_ENV['DB_DATABASE'] ?? 'laravel';
 
-$tables = $pdo->query("SHOW TABLES")->fetchAll();
+$tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
 
 $sql = "-- Backup de {$dbName}\n";
-$sql .= "-- Fecha: " . date('Y-m-d H:i:s') . "\n\n";
+$sql .= "-- Fecha: " . date('Y-m-d H:i:s') . "\n";
+$sql .= "SET NAMES utf8mb4;\n\n";
 
-foreach ($tables as $table) {
-    $tableName = reset($table);
-
-    $createResult = $pdo->query("SHOW CREATE TABLE `{$tableName}`")->fetch();
-    $createSql = $createResult[1] ?? $createResult['Create Table'] ?? '';
+foreach ($tables as $tableName) {
+    $createResult = $pdo->query("SHOW CREATE TABLE `{$tableName}`")->fetch(PDO::FETCH_NUM);
+    $createSql = $createResult[1] ?? '';
 
     $sql .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
     $sql .= $createSql . ";\n\n";

@@ -6,6 +6,7 @@ $noticias = $noticiasRecientes ?? [];
 $opinion = $opinionRecientes ?? [];
 $investigaciones = $investigacionesRecientes ?? [];
 $interes = $interesRecientes ?? [];
+$redesSociales = $redesSocialesRecientes ?? [];
 $estelar = $estelar ?? null;
 
 function render_post_card(array $post, string $badgeClass, string $tipoLabel, string $size = 'normal'): string
@@ -14,15 +15,13 @@ function render_post_card(array $post, string $badgeClass, string $tipoLabel, st
     $titulo = esc($post['titulo'] ?? '');
     $extracto = esc(str_limit($post['extracto'] ?? '', 140));
     $fecha = esc(date_format_es($post['published_at'] ?? ''));
-    $imagen = $post['imagen_destacada_path'] ?? '';
     $href = url('/blog/post/' . $slug);
 
     $imgHtml = render_card_media($post, '', 'w-full h-48 object-cover rounded-t-xl')
         ?: '<div class="w-full h-48 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 rounded-t-xl flex items-center justify-center"><i data-lucide="file-text" class="w-10 h-10 text-brand-300 dark:text-brand-700"></i></div>';
 
-    $imgThumb = $imagen
-        ? '<img src="' . esc(asset('uploads/' . $imagen)) . '" alt="' . $titulo . '" width="160" height="112" loading="lazy" decoding="async" class="w-24 h-20 sm:w-32 sm:h-24 object-cover rounded-lg shrink-0">'
-        : '<div class="w-24 h-20 sm:w-32 sm:h-24 shrink-0 rounded-lg bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center"><i data-lucide="file-text" class="w-6 h-6 text-brand-300 dark:text-brand-700"></i></div>';
+    $imgThumb = render_card_media($post, '', 'w-24 h-20 sm:w-32 sm:h-24 object-cover rounded-lg shrink-0')
+        ?: '<div class="w-24 h-20 sm:w-32 sm:h-24 shrink-0 rounded-lg bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center"><i data-lucide="file-text" class="w-6 h-6 text-brand-300 dark:text-brand-700"></i></div>';
 
     $imgSplit = render_card_media($post, '', 'w-full h-48 lg:h-full object-cover')
         ?: '<div class="w-full h-48 lg:h-full bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center"><i data-lucide="file-text" class="w-10 h-10 text-brand-300 dark:text-brand-700"></i></div>';
@@ -156,16 +155,11 @@ HTML;
             <?php foreach ($interes as $post): ?>
             <?php
                 $iHref = url('/blog/post/' . esc($post->slug));
-                $iImg = $post->imagen_destacada_path ?? '';
+                $iImg = render_card_media($post, '', 'w-[89px] h-[55px] mr-3 object-cover shrink-0')
+                    ?: '<div class="w-[89px] h-[55px] mr-3 shrink-0 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5 text-brand-300 dark:text-brand-700"></i></div>';
             ?>
             <a href="<?= $iHref ?>" class="group flex items-center py-3 pr-3">
-                <?php if ($iImg): ?>
-                <img src="<?= esc(asset('uploads/' . $iImg)) ?>" alt="<?= esc($post->titulo ?? '') ?>" loading="lazy" decoding="async" style="width:89px;height:55px;margin-right:12px" class="object-cover shrink-0">
-                <?php else: ?>
-                <div style="width:89px;height:55px;margin-right:12px" class="shrink-0 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center">
-                    <i data-lucide="file-text" class="w-5 h-5 text-brand-300 dark:text-brand-700"></i>
-                </div>
-                <?php endif; ?>
+                <?= $iImg ?>
                 <h3 class="min-w-0 text-sm font-bold leading-snug line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors"><?= esc($post->titulo ?? '') ?></h3>
             </a>
             <?php endforeach; ?>
@@ -181,31 +175,26 @@ HTML;
                 'noticia' => 'bg-brand-700 text-white dark:bg-brand-900 dark:text-brand-100',
                 'opinion' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
                 'investigacion' => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+                'redes_sociales' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
             ];
             $eLabelMap = [
                 'noticia' => 'Noticia',
                 'opinion' => 'Opinión',
                 'investigacion' => 'Investigación',
+                'redes_sociales' => 'Redes Sociales',
             ];
             $eBadge = $eBadgeMap[$eTipo] ?? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
             $eLabel = $eLabelMap[$eTipo] ?? ucfirst($eTipo);
             $eHref = url('/blog/post/' . esc($estelar->slug));
-            $eImg = $estelar->imagen_destacada_path ?? '';
+            $eImg = render_card_media($estelar, '', 'parallax w-full h-full object-cover')
+                ?: '<div class="w-full h-full bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center"><i data-lucide="file-text" class="w-12 h-12 text-brand-300 dark:text-brand-700"></i></div>';
         ?>
         <section class="mb-12">
             <article data-no-reveal class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-card hover:shadow-lift transition-all duration-300 hover:-translate-y-0.5">
                 <a href="<?= $eHref ?>" class="block lg:grid lg:grid-cols-2">
-                    <?php if ($eImg): ?>
                     <div class="relative h-56 lg:h-full overflow-hidden">
-                        <img src="<?= esc(asset('uploads/' . $eImg)) ?>" alt="<?= esc($estelar->titulo) ?>"
-                             width="1200" height="675" decoding="async"
-                             class="parallax w-full h-full object-cover" data-parallax>
+                        <?= $eImg ?>
                     </div>
-                    <?php else: ?>
-                    <div class="w-full h-56 lg:h-full bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center">
-                        <i data-lucide="file-text" class="w-12 h-12 text-brand-300 dark:text-brand-700"></i>
-                    </div>
-                    <?php endif; ?>
                     <div class="p-6 md:p-8 flex flex-col justify-center bg-gradient-to-br from-white to-brand-50/60 dark:from-slate-900 dark:to-brand-950/40">
                         <div class="flex items-center gap-2 mb-3">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider <?= $eBadge ?>"><?= esc($eLabel) ?></span>
@@ -289,6 +278,28 @@ HTML;
                 <?php endif; ?>
             </div>
             <?php endif; ?>
+        </section>
+        <hr class="max-w-7xl mx-auto my-12 border-slate-200 dark:border-slate-800">
+        <?php endif; ?>
+
+        <!-- REDES SOCIALES / VIRALES -->
+        <?php if (!empty($redesSociales)): ?>
+        <?php $badgeRedes = 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'; ?>
+        <section>
+            <div class="seccion-empuje seccion-bg-rosa flex items-end justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Redes Sociales</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Lo más viral del momento</p>
+                </div>
+                <a href="<?= url('/blog?tipo=redes_sociales') ?>" class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors">
+                    Ver todas <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <?php foreach ($redesSociales as $post): ?>
+                    <?= render_post_card((array) $post, $badgeRedes, 'Redes Sociales', 'grid3') ?>
+                <?php endforeach; ?>
+            </div>
         </section>
         <hr class="max-w-7xl mx-auto my-12 border-slate-200 dark:border-slate-800">
         <?php endif; ?>

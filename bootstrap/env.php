@@ -58,3 +58,5 @@ function load_env(string $path): void
 }
 
 load_env(BASE_PATH . '/.env');
+
+date_default_timezone_set($_ENV['APP_TIMEZONE'] ?? 'America/Bogota');

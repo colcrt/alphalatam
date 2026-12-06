@@ -32,7 +32,7 @@ class HtmlSanitizer
         'th' => ['colspan', 'rowspan'],
         'ol' => ['start'],
         'time' => ['datetime'],
-        'div' => ['class', 'data-oembed', 'data-video-id', 'data-instgrm-permalink', 'data-href', 'align'],
+        'div' => ['class', 'data-oembed', 'data-video-id', 'data-instgrm-permalink', 'data-href', 'data-embed', 'data-embed-content', 'align'],
         'span' => ['class'],
     ];
 
@@ -191,11 +191,24 @@ class HtmlSanitizer
         }
 
         $partes = parse_url($url);
+
+        // URL sin esquema: se trata como ruta local del mismo origen (uploads/...).
+        // Se permite salvo que comience con '//host' (protocol-relative a un
+        // dominio externo) o contenga caracteres claramente peligrosos.
         if (!isset($partes['scheme'])) {
-            return false;
+            $local = strtolower($url);
+            if (str_starts_with($local, '//') || str_contains($local, '\\')) {
+                return false;
+            }
+            return !preg_match('/[\s"\'\x00-\x1F]/', $url);
         }
 
-        return in_array(strtolower((string) $partes['scheme']), ['http', 'https'], true);
+        $esq = strtolower((string) $partes['scheme']);
+        if (in_array($esq, ['http', 'https'], true)) {
+            return true;
+        }
+
+        return false;
     }
 
     private function esHostIframePermitido(string $url): bool

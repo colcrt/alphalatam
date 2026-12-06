@@ -125,6 +125,10 @@ class BlogService
         $datos['slug'] = $this->generarSlugUnico($datos['titulo']);
         $datos['autor_id'] = Auth::id();
 
+        if (($datos['status'] ?? 'borrador') === 'publicado' && empty($datos['published_at'])) {
+            $datos['published_at'] = date('Y-m-d H:i:s');
+        }
+
         $this->seoService->autocompletar($datos, $datos['titulo'], $datos['extracto'] ?? null);
 
         $this->procesarArchivosAlGuardar(null, $datos);

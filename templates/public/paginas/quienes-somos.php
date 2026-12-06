@@ -7,17 +7,22 @@ ob_start();
 
     <div class="prose prose-slate dark:prose-invert max-w-none">
         <p class="text-lg text-slate-600 dark:text-slate-300 mb-6">
-            AlphaLatam es un medio de investigación periodística dedicado al seguimiento y análisis de casos de corrupción en América Latina.
+            AlphaLatam es un medio de investigación periodística independiente, enfocado principalmente en Colombia y con cobertura de hechos relevantes en América Latina.
+			Nuestro trabajo se concentra especialmente en la investigación, seguimiento y análisis de casos de corrupción, abuso de poder y otros asuntos de interés público. 
+			También cubrimos hechos noticiosos relevantes, buscando aportar contexto, verificar información y explicar lo que ocurre más allá de la noticia inmediata.
         </p>
 
         <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Nuestra Misión</h2>
         <p class="text-slate-600 dark:text-slate-300 mb-4">
-            Promover la transparencia y rendición de cuentas a través del periodismo de investigación, proporcionando información veraz y documentada sobre actos de corrupción que afectan a la sociedad.
+            AlphaLatam existe para ayudar a las personas a comprender lo que realmente está ocurriendo.
+			Investigamos, verificamos, contextualizamos y conectamos información para revelar los hechos, relaciones e intereses que pueden quedar ocultos detrás de las noticias.
+			Nuestro principal foco es la corrupción, el abuso de poder y el uso de los recursos públicos en Colombia, sin dejar de cubrir otros hechos relevantes para la sociedad.
+			Trabajamos con independencia editorial, evidencia y rigor para ofrecer información que no solo informe, sino que permita a nuestros lectores entender, cuestionar y tomar decisiones con mayor conocimiento.
         </p>
 
         <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Nuestra Visión</h2>
         <p class="text-slate-600 dark:text-slate-300 mb-4">
-            Ser la plataforma de referencia en América Latina para el seguimiento de casos de corrupción, contribuyendo a una sociedad más justa y transparente.
+            Ser un medio de referencia en Colombia, reconocido por la calidad de sus investigaciones, la transparencia de su trabajo y la confianza de sus lectores, demostrando que un medio independiente puede ser relevante y generar impacto sin renunciar al rigor, la evidencia y la responsabilidad con la sociedad.
         </p>
 
         <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Nuestros Valores</h2>
