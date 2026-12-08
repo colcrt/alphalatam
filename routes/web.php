@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\ComentarioController;
 use App\Http\Controllers\Admin\PerfilController;
 use App\Http\Controllers\Public\SitemapController;
+use App\Http\Controllers\Public\FeedController;
 
 $router = App::make(Router::class);
 
@@ -36,6 +37,8 @@ $router->get('/buscar', [new BuscadorController(), 'index'])->name('buscador.ind
 $router->get('/blog', [new BlogController(), 'index'])->name('blog.index');
 $router->get('/blog/{tipo}', [new BlogController(), 'index'])->name('blog.tipo');
 $router->get('/blog/post/{slug}', [new BlogController(), 'show'])->name('blog.show');
+$router->get('/categoria/{slug}', [new BlogController(), 'categoria'])->name('blog.categoria');
+$router->get('/feed', [new FeedController(), 'index'])->name('feed');
 
 $router->post('/encuesta/votar', [new EncuestaController(), 'votar'])->name('encuesta.votar');
 

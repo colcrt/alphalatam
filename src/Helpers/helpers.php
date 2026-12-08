@@ -76,7 +76,24 @@ function route(string $name, array $params = []): string
 
 function old(string $key, mixed $default = ''): mixed
 {
-    return \App\Core\Session::get("_old_{$key}", $default);
+    $directo = \App\Core\Session::get("_old_{$key}", null);
+    if ($directo !== null) {
+        return $directo;
+    }
+
+    static $flashOldCargado = false;
+    static $flashOld = null;
+
+    if (!$flashOldCargado) {
+        $flashOld = \App\Core\Session::getFlash('old');
+        $flashOldCargado = true;
+    }
+
+    if (is_array($flashOld) && array_key_exists($key, $flashOld)) {
+        return $flashOld[$key];
+    }
+
+    return $default;
 }
 
 function flash(string $key): ?string
@@ -130,6 +147,124 @@ function es_embed_video_tarjeta(string $embedHtml): bool
  *   1. Embed oEmbed de video (card_embed_html)  2. Video  3. GIF animado  4. Imagen estática.
  * Devuelve '' si no hay nada que mostrar.
  */
+function tipo_label(?string $tipo): string
+{
+    return match ($tipo) {
+        'opinion' => 'Opinión',
+        'investigacion' => 'Investigación',
+        'redes_sociales' => 'Redes sociales',
+        'noticia' => 'Noticia',
+        default => 'Contenido',
+    };
+}
+
+function tipo_url(?string $tipo): string
+{
+    return in_array($tipo, ['noticia', 'opinion', 'investigacion', 'redes_sociales'], true)
+        ? url('/blog?tipo=' . $tipo)
+        : url('/blog');
+}
+
+function fecha_larga_es(?string $date): string
+{
+    if (!$date) return '';
+    $ts = strtotime($date);
+    if (!$ts) return '';
+
+    $dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    $meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+    $texto = $dias[(int) date('w', $ts)] . ', ' . (int) date('j', $ts) . ' de ' . $meses[(int) date('n', $ts) - 1] . ' de ' . date('Y', $ts);
+    return mb_strtoupper(mb_substr($texto, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($texto, 1, null, 'UTF-8');
+}
+
+function fecha_corta_es(?string $date): string
+{
+    if (!$date) return '';
+    $ts = strtotime($date);
+    if (!$ts) return '';
+    $meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return (int) date('j', $ts) . ' ' . $meses[(int) date('n', $ts) - 1] . ' ' . date('Y', $ts);
+}
+
+function tiempo_lectura(string $html): int
+{
+    $texto = trim(preg_replace('/\s+/u', ' ', strip_tags($html)) ?? '');
+    if ($texto === '') return 1;
+    $palabras = preg_split('/\s+/u', $texto) ?: [];
+    return max(1, (int) ceil(count($palabras) / 200));
+}
+
+function iniciales_autor(?string $nombre): string
+{
+    $nombre = trim((string) $nombre);
+    if ($nombre === '') return 'AL';
+
+    $partes = preg_split('/\s+/u', $nombre) ?: [];
+    $iniciales = '';
+    foreach ($partes as $parte) {
+        if ($parte === '') continue;
+        $iniciales .= mb_substr($parte, 0, 1, 'UTF-8');
+        if (mb_strlen($iniciales, 'UTF-8') >= 2) break;
+    }
+
+    return mb_strtoupper($iniciales ?: 'AL', 'UTF-8');
+}
+
+/**
+ * Media pública con respaldo editorial: si el post no tiene imagen,
+ * video, GIF o embed, devuelve el bloque gris con proporción y medidas.
+ */
+function media_publica(array|object $post, string $ratio = '3/2', string $medidas = '1200 × 800', string $contexto = 'card', string $etiqueta = ''): string
+{
+    $obtener = static fn(string $campo): string => (string) (is_object($post) ? ($post->$campo ?? '') : ($post[$campo] ?? ''));
+
+    $titulo = esc($obtener('titulo'));
+    $imagen = $obtener('imagen_destacada_path');
+    $mediaPath = $obtener('media_destacada_path');
+    $mediaTipo = $obtener('media_destacada_tipo');
+    $embedHtml = $obtener('card_embed_html');
+
+    if ($embedHtml !== '' && es_embed_video_tarjeta($embedHtml)) {
+        return '<div class="media-embed">' . $embedHtml . '</div>';
+    }
+
+    if ($mediaPath !== '' && $mediaTipo === 'video') {
+        $poster = $imagen !== '' ? ' poster="' . esc(asset('uploads/' . $imagen)) . '"' : '';
+        $atributos = $contexto === 'articulo'
+            ? ' controls preload="metadata"'
+            : ' autoplay muted loop playsinline preload="metadata"';
+        return '<video' . $atributos . $poster . ' class="media-img"><source src="' . esc(asset('uploads/' . $mediaPath)) . '"></video>';
+    }
+
+    if ($mediaPath !== '' && $mediaTipo === 'gif') {
+        return '<img src="' . esc(asset('uploads/' . $mediaPath)) . '" alt="' . $titulo . '" loading="lazy" decoding="async" class="media-img">';
+    }
+
+    if ($imagen !== '') {
+        return '<img src="' . esc(asset('uploads/' . $imagen)) . '" alt="' . $titulo . '" loading="lazy" decoding="async" class="media-img">';
+    }
+
+    $leyenda = '<span class="ph-in"><span class="ph-size">' . esc($ratio) . ' · ' . esc($medidas) . '</span>'
+        . ($etiqueta !== '' ? '<span class="ph-tag">' . esc($etiqueta) . '</span>' : '')
+        . '</span>';
+
+    return $leyenda;
+}
+
+/**
+ * Envuelve la media pública en su contenedor `.media`, añadiendo `.ph`
+ * únicamente cuando el post no tiene imagen, video, GIF o embed.
+ */
+function media_box(array|object $post, string $ratio = '3/2', string $medidas = '1200 × 800', string $extra = '', string $contexto = 'card', string $etiqueta = ''): string
+{
+    $html = media_publica($post, $ratio, $medidas, $contexto, $etiqueta);
+    $clasePh = str_contains($html, 'ph-in') ? ' ph' : '';
+    $extra = trim($extra);
+
+    return '<div class="media' . $clasePh . ($extra !== '' ? ' ' . $extra : '') . '">' . $html . '</div>';
+}
+
 function render_card_media(array|object $post, string $contenedorClases = '', string $mediaClases = 'w-full h-full object-cover'): string
 {
     $obtener = static fn(string $campo): string => (string) (is_object($post) ? ($post->$campo ?? '') : ($post[$campo] ?? ''));

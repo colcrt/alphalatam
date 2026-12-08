@@ -275,6 +275,27 @@ ob_start();
                         }
                         $retoTotalVotos = is_array($retoConfig) ? array_sum(array_column($retoConfig['opciones'] ?? [], 'votos')) : 0;
                         $retoCorrecta = is_array($retoConfig) ? (int) ($retoConfig['respuesta_correcta'] ?? 0) + 1 : 1;
+
+                        $publicidadHtml = (string) ($config['publicidad_html'] ?? '');
+                        $tickerTexto = (string) ($config['ticker_texto'] ?? '');
+                        $tickerUrl = (string) ($config['ticker_url'] ?? '');
+                        $redesConfig = is_array($config['redes'] ?? null) ? $config['redes'] : [];
+                        $mercadosTexto = '';
+                        if (!empty($config['mercados']) && is_array($config['mercados'])) {
+                            $lineasMercado = [];
+                            foreach ($config['mercados'] as $mercadoItem) {
+                                if (!is_array($mercadoItem)) {
+                                    continue;
+                                }
+                                $lineasMercado[] = implode(' | ', [
+                                    (string) ($mercadoItem['nombre'] ?? ''),
+                                    (string) ($mercadoItem['valor'] ?? ''),
+                                    (string) ($mercadoItem['variacion'] ?? ''),
+                                    (string) ($mercadoItem['direccion'] ?? 'up'),
+                                ]);
+                            }
+                            $mercadosTexto = implode("\n", $lineasMercado);
+                        }
                         ?>
                         <div class="space-y-4">
                             <!-- Registro de usuarios -->
@@ -348,6 +369,58 @@ ob_start();
                                         <input type="checkbox" name="reto_reiniciar" value="1" class="rounded border-slate-300 dark:border-slate-600 text-amber-600 focus:ring-amber-500">
                                         <span class="text-xs text-slate-600 dark:text-slate-300">Reiniciar votos de este reto</span>
                                     </label>
+                                </div>
+                            </div>
+
+                            <!-- Portada pública -->
+                            <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-1">Portada pública</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Bloques de la cabecera y el espacio publicitario. Los cambios se ven en la próxima carga del sitio.</p>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="portada_publicidad_html" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Publicidad (HTML de AdSense o banner)</label>
+                                        <textarea id="portada_publicidad_html" name="portada_publicidad_html" rows="3"
+                                                  class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all resize-y"
+                                                  placeholder="&lt;ins class=&quot;adsbygoogle&quot; ...&gt;&lt;/ins&gt;"><?= esc($publicidadHtml) ?></textarea>
+                                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Si queda vacío, se muestra el bloque gris “Espacio publicitario”.</p>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="ticker_texto" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Cinta “Última hora”</label>
+                                            <input type="text" id="ticker_texto" name="ticker_texto" value="<?= esc($tickerTexto) ?>" maxlength="255"
+                                                   class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                                   placeholder="Titular de última hora">
+                                        </div>
+                                        <div>
+                                            <label for="ticker_url" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Enlace de la cinta</label>
+                                            <input type="text" id="ticker_url" name="ticker_url" value="<?= esc($tickerUrl) ?>" maxlength="500"
+                                                   class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                                   placeholder="https://... (vacío: última publicación)">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h4 class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Redes sociales</h4>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <?php foreach (['x' => 'X / Twitter', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'tiktok' => 'TikTok'] as $claveRed => $etiquetaRed): ?>
+                                            <div>
+                                                <label for="redes_<?= $claveRed ?>" class="block text-xs text-slate-500 dark:text-slate-400 mb-1"><?= esc($etiquetaRed) ?></label>
+                                                <input type="text" id="redes_<?= $claveRed ?>" name="redes_<?= $claveRed ?>" value="<?= esc((string) ($redesConfig[$claveRed] ?? '')) ?>" maxlength="500"
+                                                       class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                                       placeholder="https://...">
+                                            </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="mercados_indicadores" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Mercados (una línea por indicador)</label>
+                                        <textarea id="mercados_indicadores" name="mercados_indicadores" rows="3"
+                                                  class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all resize-y"
+                                                  placeholder="WTI | US$ 71,32 | +0,8 % | up&#10;USD/COP | $ 4.012 | −0,3 % | down"><?= esc($mercadosTexto) ?></textarea>
+                                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Formato: Nombre | Valor | Variación | up/down. Si queda vacío se usan los valores por defecto.</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

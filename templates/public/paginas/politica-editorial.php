@@ -1,41 +1,53 @@
 <?php
-$title = 'Política Editorial';
+declare(strict_types=1);
+
 ob_start();
 ?>
-<div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-6">Política Editorial</h1>
 
-    <div class="prose prose-slate dark:prose-invert max-w-none">
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Principios Editoriales</h2>
-        <p class="text-slate-600 dark:text-slate-300 mb-4">
-            Nuestro trabajo se rige por los más altos estándares del periodismo de investigación. Cada publicación pasa por un riguroso proceso de verificación y edición.
-        </p>
+<div class="wrap page">
+  <div class="legal-layout">
+    <?php \App\Core\View::partial('public.legal-nav'); ?>
 
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Proceso de Verificación</h2>
-        <ul class="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-2">
-            <li>Verificación de fuentes documentales</li>
-            <li>Cruce de información con múltiples fuentes</li>
-            <li>Revisión legal antes de la publicación</li>
-            <li>Edición por al menos dos profesionales</li>
+    <div class="legal-body">
+      <header class="page-head">
+        <span class="kicker">Institucional</span>
+        <h1>Política editorial</h1>
+        <p class="page-deck">Cómo seleccionamos, verificamos y editamos lo que publicamos.</p>
+      </header>
+
+      <div class="prose">
+        <h2>Principios editoriales</h2>
+        <p>Nuestro trabajo se rige por los más altos estándares del periodismo de investigación. Cada publicación pasa por un riguroso proceso de verificación y edición.</p>
+
+        <h2>Proceso de verificación</h2>
+        <ul>
+          <li>Verificación de fuentes documentales.</li>
+          <li>Cruce de información con múltiples fuentes.</li>
+          <li>Revisión legal antes de la publicación.</li>
+          <li>Edición por al menos dos profesionales.</li>
         </ul>
 
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Fuentes</h2>
-        <p class="text-slate-600 dark:text-slate-300 mb-4">
-            Utilizamos fuentes públicas, documentos oficiales, bases de datos gubernamentales y testimonios verificados. Todas nuestras fuentes son documentadas y archivadas.
-        </p>
+        <h2>Fuentes</h2>
+        <p>Utilizamos fuentes públicas, documentos oficiales, bases de datos gubernamentales y testimonios verificados. Todas nuestras fuentes son documentadas y archivadas.</p>
 
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Correcciones</h2>
-        <p class="text-slate-600 dark:text-slate-300 mb-4">
-            Si detecta un error en nuestra información, por favor contáctenos. Publicaremos correcciones de manera transparente y oportuna.
-        </p>
+        <h2>Correcciones</h2>
+        <p>Si detecta un error en nuestra información, por favor contáctenos. Publicaremos correcciones de manera transparente y oportuna.</p>
 
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">Ética Periodística</h2>
-        <p class="text-slate-600 dark:text-slate-300 mb-4">
-            Respetamos los principios de la Declaración de Principios de la Sociedad Interamericana de Prensa. Nuestro trabajo es independiente, imparcial y al servicio de la verdad.
-        </p>
+        <h2>Ética periodística</h2>
+        <p>Respetamos los principios de la Declaración de Principios de la Sociedad Interamericana de Prensa. Nuestro trabajo es independiente, imparcial y al servicio de la verdad.</p>
+      </div>
     </div>
+  </div>
 </div>
+
 <?php
 $content = ob_get_clean();
-\App\Core\View::renderLayout('public', $content, ['pageTitle' => $title]);
-?>
+
+\App\Core\View::renderLayout('public', $content, [
+    'pageTitle' => 'Política editorial — AlphaLatam',
+    'metaDescription' => 'Principios, verificación, fuentes y correcciones de AlphaLatam.',
+    'canonical' => url('/legal/politica-editorial'),
+    'breadcrumbs' => [
+        ['nombre' => 'Política editorial', 'url' => ''],
+    ],
+]);

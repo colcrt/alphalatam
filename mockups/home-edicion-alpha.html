@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>AlphaLatam — Maqueta · Edición Alpha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Edición Alpha — maqueta de la home
+   Papel y tinta · terracota · navy
+   ============================================================ */
+
+:root{
+  --paper:#FBFAF6;
+  --surface:#FFFFFF;
+  --ink:#14161A;
+  --ink-2:#3B3F46;
+  --muted:#6E7278;
+  --rule:#E4E0D7;
+  --rule-strong:#14161A;
+  --navy:#101C46;
+  --navy-deep:#0A1330;
+  --accent:#B23A2A;
+  --accent-ink:#7E271C;
+  --sand:#F1E6CF;
+  --sand-ink:#4A3A18;
+  --display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --max:1240px;
+}
+[data-theme="dark"]{
+  --paper:#0E1116;
+  --surface:#151A21;
+  --ink:#F2F0EA;
+  --ink-2:#C9C6BE;
+  --muted:#8B9099;
+  --rule:#2A2F37;
+  --rule-strong:#F2F0EA;
+  --navy:#101C46;
+  --navy-deep:#080D22;
+  --accent:#E0604C;
+  --accent-ink:#F08A78;
+  --sand:#2A2519;
+  --sand-ink:#E8D9B6;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);padding:10px 16px;z-index:100}
+.skip:focus{left:12px;top:12px}
+
+/* ---------- Tipografía utilitaria ---------- */
+.kicker{
+  display:inline-block;
+  font-family:var(--sans);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  line-height:1.2;
+}
+.meta{font-size:12.5px;color:var(--muted);letter-spacing:.01em}
+.tlink{
+  text-decoration:underline;
+  text-decoration-color:transparent;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  transition:text-decoration-color .15s ease,color .15s ease;
+}
+.tlink:hover{text-decoration-color:currentColor}
+
+/* ---------- Barra de maqueta ---------- */
+.mockupbar{
+  background:var(--ink);
+  color:var(--paper);
+  text-align:center;
+  padding:7px 14px;
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+
+/* ---------- Cabecera ---------- */
+.masthead{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:24px;
+  padding:24px 0 20px;
+}
+.edition{display:flex;flex-direction:column;gap:4px;min-width:0}
+.edition-date{
+  font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);
+}
+.edition-sub{font-size:11.5px;color:var(--muted)}
+.brand{text-align:center;justify-self:center}
+.wordmark{
+  display:inline-block;
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(30px,4.2vw,46px);
+  letter-spacing:-.045em;
+  line-height:.95;
+  color:var(--ink);
+}
+.brand-tag{
+  display:block;
+  margin-top:8px;
+  font-size:8.5px;
+  font-weight:600;
+  letter-spacing:.36em;
+  text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.head-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px}
+.action{
+  display:inline-flex;align-items:center;gap:7px;
+  background:none;border:0;padding:6px 0;cursor:pointer;
+  color:var(--ink-2);
+  font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+}
+.action:hover{color:var(--accent)}
+.action svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle{
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid var(--rule);background:transparent;cursor:pointer;color:var(--ink);
+}
+.theme-toggle:hover{border-color:var(--ink)}
+.theme-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-theme="light"] .i-sun{display:none}
+[data-theme="dark"] .i-moon{display:none}
+
+/* ---------- Navegación ---------- */
+.nav{
+  position:sticky;top:0;z-index:40;
+  border-top:2px solid var(--rule-strong);
+  border-bottom:1px solid var(--rule);
+  background:color-mix(in srgb,var(--paper) 94%,transparent);
+  backdrop-filter:saturate(1.2) blur(10px);
+}
+.nav-inner{display:flex;align-items:center;gap:30px;height:47px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav a{
+  flex:none;padding:14px 0;border-bottom:2px solid transparent;
+  font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);
+}
+.nav a:hover{color:var(--ink)}
+.nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav .nav-cta{margin-left:auto;color:var(--accent)}
+.nav .nav-cta:hover{color:var(--accent-ink)}
+
+/* ---------- Cinta de última hora ---------- */
+.ticker{background:var(--sand);color:var(--sand-ink);border-bottom:1px solid var(--rule)}
+.ticker-inner{display:flex;align-items:center;gap:18px;height:41px;min-width:0}
+.ticker-label{
+  display:inline-flex;align-items:center;gap:8px;flex:none;
+  font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+}
+.ticker-label::before{content:"";width:6px;height:6px;background:var(--accent)}
+.ticker-link{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:13.5px;font-weight:600;color:var(--sand-ink);
+}
+.ticker-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Héroe ---------- */
+.hero{padding-top:36px;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:46px;align-items:start}
+.media{overflow:hidden;background:var(--rule);display:block}
+.media img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+a:hover > .media img,.media:hover img{transform:scale(1.025)}
+.lead .media{aspect-ratio:16/9;margin-bottom:22px}
+.lead h1{
+  font-family:var(--display);
+  font-size:clamp(30px,3.6vw,50px);
+  font-weight:800;
+  line-height:1.04;
+  letter-spacing:-.032em;
+  margin:12px 0 16px;
+  text-wrap:balance;
+}
+.deck{
+  font-family:var(--serif);
+  font-size:clamp(17px,1.6vw,20px);
+  line-height:1.5;
+  color:var(--ink-2);
+  max-width:62ch;
+  margin:0;
+}
+.byline{display:flex;align-items:center;gap:11px;margin-top:20px;font-size:13px;color:var(--muted)}
+.avatar{
+  width:30px;height:30px;flex:none;display:grid;place-items:center;
+  background:var(--navy);color:#fff;
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.04em;
+}
+.byline b{color:var(--ink);font-weight:600}
+.byline .sep{opacity:.5}
+
+.briefs{border-left:1px solid var(--rule);padding-left:34px;align-self:stretch}
+.brief{padding:22px 0;border-bottom:1px solid var(--rule)}
+.brief:first-child{padding-top:2px}
+.brief:last-child{border-bottom:0;padding-bottom:0}
+.brief h3{
+  font-family:var(--display);
+  font-size:20px;
+  font-weight:700;
+  line-height:1.18;
+  letter-spacing:-.018em;
+  margin:8px 0 8px;
+}
+.brief .meta{margin-top:2px}
+
+/* ---------- Cabecera de sección ---------- */
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+  border-bottom:2px solid var(--rule-strong);
+  padding-bottom:12px;margin-bottom:28px;
+}
+.sec-head h2{
+  font-family:var(--display);
+  font-size:clamp(24px,2.7vw,32px);
+  font-weight:800;
+  letter-spacing:-.028em;
+  line-height:1;
+  margin:0;
+}
+.sec-head .sub{font-size:12.5px;color:var(--muted);margin-top:7px}
+.more{
+  flex:none;
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);
+  padding-bottom:2px;
+}
+.more:hover{color:var(--accent)}
+
+/* ---------- Últimas noticias ---------- */
+.latest{padding:58px 0 0}
+.latest-grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:46px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card .media{aspect-ratio:3/2;margin-bottom:13px}
+.card h3{
+  font-family:var(--display);
+  font-size:19px;font-weight:600;line-height:1.22;letter-spacing:-.012em;
+  margin:8px 0 8px;
+}
+.rows{margin-top:28px;border-top:2px solid var(--rule-strong)}
+.row{
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:baseline;
+  padding:15px 0;border-bottom:1px solid var(--rule);
+}
+.row h3{
+  font-family:var(--display);
+  font-size:16.5px;font-weight:600;line-height:1.26;letter-spacing:-.008em;
+  margin:3px 0 0;
+}
+.row .date{font-size:12px;color:var(--muted);white-space:nowrap}
+
+.picks{border-left:1px solid var(--rule);padding-left:30px}
+.picks-head{
+  font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--rule-strong);padding-bottom:11px;margin-bottom:2px;
+}
+.pick{
+  display:grid;grid-template-columns:32px 1fr;gap:13px;
+  padding:16px 0;border-bottom:1px solid var(--rule);
+}
+.pick:last-child{border-bottom:0}
+.pick .n{
+  font-family:var(--display);font-size:20px;font-weight:800;line-height:1;
+  letter-spacing:-.02em;color:var(--accent);padding-top:2px;
+}
+.pick h3{
+  font-family:var(--display);
+  font-size:15.5px;font-weight:600;line-height:1.26;
+  margin:0 0 5px;
+}
+.pick .meta{font-size:11.5px}
+
+/* ---------- Banda de investigaciones ---------- */
+.band{
+  margin-top:64px;
+  background:var(--navy);
+  color:#F2F0EA;
+  border-top:3px solid var(--accent);
+  padding:48px 0 54px;
+}
+.band .sec-head{border-bottom-color:rgba(255,255,255,.22)}
+.band .sec-head h2{color:#fff}
+.band .sec-head .sub{color:rgba(255,255,255,.58)}
+.band .more{color:#E8D9B6}
+.band .more:hover{color:#fff}
+.inv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.inv .media{aspect-ratio:3/2;margin-bottom:14px;background:#1B2A5A}
+.inv .kicker{color:#E8D9B6}
+.inv h3{
+  font-family:var(--display);
+  font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.018em;
+  color:#fff;margin:8px 0 10px;
+}
+.band .meta{color:rgba(255,255,255,.6)}
+.inv-list{margin-top:32px;border-top:1px solid rgba(255,255,255,.22)}
+.inv-row{
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:baseline;
+  padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14);
+}
+.inv-row .kicker{color:#E8D9B6;margin-bottom:4px}
+.inv-row h3{
+  font-family:var(--display);
+  font-size:17px;font-weight:600;line-height:1.26;color:#fff;margin:0;
+}
+.inv-row .date{font-size:12px;color:rgba(255,255,255,.55);white-space:nowrap}
+
+/* ---------- Opinión ---------- */
+.opinion{
+  margin-top:64px;padding:54px 0 58px;
+  background:var(--surface);
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+}
+.op-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.op .media{aspect-ratio:4/5;margin-bottom:15px;filter:saturate(.92)}
+[data-theme="dark"] .op .media{filter:saturate(.85) brightness(.92)}
+.op h3{
+  font-family:var(--serif);
+  font-size:20px;font-weight:600;line-height:1.26;
+  margin:8px 0 10px;
+}
+.op .by{font-size:12.5px;color:var(--muted)}
+.op .by b{color:var(--ink);font-weight:600}
+
+/* ---------- Radar ---------- */
+.radar{padding:54px 0 6px}
+.radar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.radar-item{
+  display:grid;grid-template-columns:84px 1fr;gap:15px;align-items:start;
+  border-top:2px solid var(--rule-strong);padding-top:15px;
+}
+.radar-item .media{aspect-ratio:1}
+.radar-item h3{
+  font-family:var(--display);
+  font-size:15px;font-weight:600;line-height:1.28;
+  margin:6px 0 6px;
+}
+.radar-item .meta{font-size:11.5px}
+
+/* ---------- Participa ---------- */
+.participa{
+  margin-top:56px;
+  background:var(--sand);color:var(--sand-ink);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:46px 0 50px;
+}
+.part-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px}
+.part h3{
+  font-family:var(--display);
+  font-size:clamp(22px,2.3vw,28px);font-weight:700;letter-spacing:-.024em;line-height:1.14;
+  margin:10px 0 16px;
+}
+.part .kicker{color:var(--accent)}
+.poll-opt{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 0;border-top:1px solid color-mix(in srgb,var(--sand-ink) 24%,transparent);
+  font-size:15px;font-weight:500;
+}
+.poll-opt:last-of-type{border-bottom:1px solid color-mix(in srgb,var(--sand-ink) 24%,transparent)}
+.poll-opt .dot{width:14px;height:14px;flex:none;border:1.5px solid currentColor}
+.poll-note{font-size:12px;opacity:.72;margin-top:12px}
+.challenge{border-left:2px solid var(--accent);padding-left:26px}
+.challenge p{font-family:var(--serif);font-size:17px;line-height:1.5;margin:0 0 20px;max-width:44ch}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--ink);color:var(--paper);
+  border:1px solid var(--ink);
+  padding:12px 18px;
+  font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Boletín ---------- */
+.newsletter{padding:58px 0 72px;text-align:center}
+.newsletter h2{
+  font-family:var(--serif);
+  font-size:clamp(24px,2.8vw,32px);font-weight:600;line-height:1.2;letter-spacing:-.01em;
+  margin:0 auto 8px;max-width:22ch;
+}
+.newsletter p{font-size:14.5px;color:var(--muted);margin:0 auto 24px;max-width:46ch}
+.news-form{display:flex;align-items:center;max-width:520px;margin:0 auto;border-bottom:1px solid var(--rule-strong)}
+.news-form input{
+  flex:1;min-width:0;border:0;background:transparent;padding:12px 4px;
+  font-family:var(--sans);font-size:15px;color:var(--ink);outline:none;
+}
+.news-form input::placeholder{color:var(--muted)}
+.news-form button{
+  flex:none;width:38px;height:38px;display:grid;place-items:center;
+  background:transparent;border:0;color:var(--ink);cursor:pointer;
+}
+.news-form button:hover{color:var(--accent)}
+.news-form button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.news-small{font-size:11.5px;color:var(--muted);margin-top:14px}
+
+/* ---------- Footer ---------- */
+.footer{
+  background:var(--navy);color:#E9E7E0;
+  border-top:3px solid var(--accent);
+  padding:54px 0 26px;
+}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr .9fr;gap:40px}
+.foot-brand .wordmark{color:#fff;font-size:28px}
+.foot-brand p{
+  font-family:var(--serif);font-size:16px;line-height:1.5;color:rgba(255,255,255,.72);
+  max-width:30ch;margin:14px 0 0;
+}
+.foot-col h4{
+  font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.5);margin:0 0 14px;
+}
+.foot-col a{
+  display:block;font-size:14px;color:rgba(255,255,255,.82);
+  padding:5px 0;width:fit-content;
+}
+.foot-col a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.foot-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border-top:1px solid rgba(255,255,255,.16);
+  margin-top:42px;padding-top:18px;
+  font-size:12px;color:rgba(255,255,255,.55);
+}
+.social{display:flex;gap:18px}
+.social a{color:rgba(255,255,255,.78)}
+.social a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){
+  .hero{grid-template-columns:1fr;gap:30px}
+  .briefs{
+    border-left:0;padding-left:0;
+    border-top:2px solid var(--rule-strong);
+    display:grid;grid-template-columns:repeat(3,1fr);gap:26px;
+  }
+  .brief{padding:16px 0 0;border-bottom:0}
+  .brief:first-child{padding-top:16px}
+  .briefs .brief + .brief{border-left:1px solid var(--rule);padding-left:24px}
+  .latest-grid{grid-template-columns:1fr}
+  .picks{
+    border-left:0;padding-left:0;border-top:2px solid var(--rule-strong);
+    margin-top:36px;padding-top:16px;
+    display:grid;grid-template-columns:repeat(2,1fr);gap:0 30px;
+  }
+  .picks-head{grid-column:1/-1}
+  .op-grid{grid-template-columns:repeat(2,1fr)}
+  .part-grid{grid-template-columns:1fr;gap:36px}
+  .foot-grid{grid-template-columns:1.5fr 1fr 1fr;gap:32px}
+  .foot-col.redes{grid-column:1/-1}
+  .foot-col.redes a{display:inline-block;margin-right:18px}
+}
+
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  .masthead{grid-template-columns:1fr auto;gap:12px;padding:16px 0}
+  .edition{display:none}
+  .brand{grid-column:1;justify-self:start;text-align:left}
+  .brand-tag{text-align:left}
+  .head-actions{grid-column:2}
+  .action span,.action.login{display:none}
+  .hero{padding-top:24px}
+  .lead h1{font-size:clamp(30px,8.4vw,40px)}
+  .briefs{grid-template-columns:1fr;gap:0}
+  .briefs .brief + .brief{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:14px}
+  .cards{grid-template-columns:1fr;gap:28px}
+  .inv-grid{grid-template-columns:1fr;gap:28px}
+  .radar-grid{grid-template-columns:1fr;gap:20px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .foot-brand{grid-column:1/-1}
+  .foot-bottom{flex-direction:column;align-items:flex-start;gap:10px}
+  .sec-head{flex-wrap:wrap;gap:8px 16px}
+  .part-grid{gap:30px}
+}
+
+@media (max-width:520px){
+  .op-grid{grid-template-columns:1fr}
+  .picks{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="mockupbar">Maqueta de diseño · Edición Alpha — datos reales de producción; encuesta y reto son ejemplos</div>
+
+<header>
+  <div class="wrap masthead">
+    <div class="edition">
+      <span class="edition-date">Sábado 6 de diciembre de 2026</span>
+      <span class="edition-sub">Bogotá · Edición digital</span>
+    </div>
+    <div class="brand">
+      <a class="wordmark" href="https://alphalatam.click/" aria-label="AlphaLatam, inicio">AlphaLatam</a>
+      <span class="brand-tag">Periodismo de investigación</span>
+    </div>
+    <div class="head-actions">
+      <button class="action" type="button" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <span>Buscar</span>
+      </button>
+      <a class="action login" href="https://alphalatam.click/login">Ingresar</a>
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Cambiar a edición nocturna" aria-pressed="false">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Secciones">
+    <div class="wrap nav-inner">
+      <a href="#">Noticias</a>
+      <a href="#">Opinión</a>
+      <a href="#" class="active">Investigaciones</a>
+      <a href="#">Datos</a>
+      <a href="#">Cultura</a>
+      <a href="#">Radar</a>
+      <a class="nav-cta" href="#boletin">Boletín</a>
+    </div>
+  </nav>
+</header>
+
+<div class="ticker">
+  <div class="wrap ticker-inner">
+    <span class="ticker-label">Última hora</span>
+    <a class="ticker-link" href="https://alphalatam.click/blog/post/propuesta-de-area-metropolitana-en-oriente-antioqueno-fue-rechazada-por-voto-del-no">Propuesta de Área Metropolitana en Oriente Antioqueño fue rechazada por el voto del NO</a>
+  </div>
+</div>
+
+<main id="contenido">
+
+  <!-- ===================== HÉROE ===================== -->
+  <section class="wrap hero" aria-label="Nota principal">
+    <article class="lead">
+      <a class="media" href="https://alphalatam.click/blog/post/fernando-cerimedo-el-operador-de-la-derecha-latinoamericana-detenido-en-bolivia-por-el-caso-nadia-beller">
+        <img src="https://alphalatam.click/uploads/blog/blog_20260826_183312_039f22eedbc5ae1b.webp" alt="Fernando Cerimedo: el operador de la derecha latinoamericana detenido en Bolivia por el caso Nadia Beller" fetchpriority="high" decoding="async" width="1280" height="720">
+      </a>
+      <span class="kicker">Investigación</span>
+      <h1><a class="tlink" href="https://alphalatam.click/blog/post/fernando-cerimedo-el-operador-de-la-derecha-latinoamericana-detenido-en-bolivia-por-el-caso-nadia-beller">Fernando Cerimedo: el operador de la derecha latinoamericana detenido en Bolivia por el caso Nadia Beller</a></h1>
+      <p class="deck">Fernando Cerimedo, operador de la derecha latinoamericana, está detenido en Bolivia por el caso Nadia Beller, mientras la investigación alcanza a Milei, Rodrigo Paz y un ciudadano colombiano.</p>
+      <div class="byline">
+        <span class="avatar" aria-hidden="true">AL</span>
+        <span><b>Redacción AlphaLatam</b> <span class="sep">·</span> 26 ago 2026</span>
+      </div>
+    </article>
+
+    <aside class="briefs" aria-label="Otras noticias principales">
+      <article class="brief">
+        <span class="kicker">Política</span>
+        <h3><a class="tlink" href="https://alphalatam.click/blog/post/santiago-pena-es-condenado-en-paraguay-el-escandalo-bancario-que-lo-saco-del-poder">Santiago Peña es condenado en Paraguay: el escándalo bancario que lo sacó del poder</a></h3>
+        <p class="meta">13 nov 2026</p>
+      </article>
+      <article class="brief">
+        <span class="kicker">País</span>
+        <h3><a class="tlink" href="https://alphalatam.click/blog/post/propuesta-de-area-metropolitana-en-oriente-antioqueno-fue-rechazada-por-voto-del-no">Propuesta de Área Metropolitana en Oriente Antioqueño fue rechazada por voto del NO</a></h3>
+        <p class="meta">29 nov 2026</p>
+      </article>
+      <article class="brief">
+        <span class="kicker">Política</span>
+        <h3><a class="tlink" href="https://alphalatam.click/blog/post/colapso-financiero-las-dudas-que-dejo-la-reunion-de-santiago-pena-con-alvaro-uribe">Colapso financiero: las dudas que dejó la reunión de Santiago Peña con Álvaro Uribe</a></h3>
+        <p class="meta">5 nov 2026</p>
+      </article>
+    </aside>
+  </section>
+
+  <!-- ===================== ÚLTIMAS ===================== -->
+  <section class="wrap latest" aria-labelledby="ultimas-title">
+    <div class="sec-head">
+      <div>
+        <h2 id="ultimas-title">Últimas noticias</h2>
+        <div class="sub">Actualidad política, económica y social de la región</div>
+      </div>
+      <a class="more" href="https://alphalatam.click/blog">Ver todas →</a>
+    </div>
+
+    <div class="latest-grid">
+      <div>
+        <div class="cards">
+          <article class="card">
+            <a class="media" href="https://alphalatam.click/blog/post/renuncia-representante-ante-la-onu-y-advierte-sobre-un-posible-ataque-nuclear-contra-iran">
+              <img src="https://alphalatam.click/uploads/blog/blog_20261115_154908_4b284e0a5e4fa4c3.webp" alt="Renuncia representante ante la ONU y advierte sobre un posible ataque nuclear contra Irán" loading="lazy" decoding="async" width="600" height="400">
+            </a>
+            <span class="kicker">Internacional</span>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/renuncia-representante-ante-la-onu-y-advierte-sobre-un-posible-ataque-nuclear-contra-iran">Renuncia representante ante la ONU y advierte sobre un posible ataque nuclear contra Irán</a></h3>
+            <p class="meta">15 nov 2026</p>
+          </article>
+
+          <article class="card">
+            <a class="media" href="https://alphalatam.click/blog/post/abelardo-de-la-espriella-endeuda-a-colombia-con-otros-us-5-200-millones-hoteles-pierden-ingresos-y-crece-la-presion-economica">
+              <img src="https://alphalatam.click/uploads/blog/blog_20261030_143930_be0d0796045466cc.webp" alt="Abelardo De La Espriella endeuda a Colombia con otros US$5.200 millones" loading="lazy" decoding="async" width="600" height="400">
+            </a>
+            <span class="kicker">Economía</span>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/abelardo-de-la-espriella-endeuda-a-colombia-con-otros-us-5-200-millones-hoteles-pierden-ingresos-y-crece-la-presion-economica">Abelardo De La Espriella endeuda a Colombia con otros US$5.200 millones</a></h3>
+            <p class="meta">30 oct 2026</p>
+          </article>
+
+          <article class="card">
+            <a class="media" href="https://alphalatam.click/blog/post/donde-estan-los-auxilios-de-vida-que-anuncio-rodrigo-lara-familias-siguen-en-carpas-y-crecen-las-dudas-sobre-la-entrega-de-los-subsidios">
+              <img src="https://alphalatam.click/uploads/blog/blog_20261022_135350_54ac27e484429215.webp" alt="Donde están los auxilios de vida que anunció Rodrigo Lara" loading="lazy" decoding="async" width="600" height="400">
+            </a>
+            <span class="kicker">Sociedad</span>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/donde-estan-los-auxilios-de-vida-que-anuncio-rodrigo-lara-familias-siguen-en-carpas-y-crecen-las-dudas-sobre-la-entrega-de-los-subsidios">¿Dónde están los “auxilios de vida”? Familias siguen en carpas</a></h3>
+            <p class="meta">22 oct 2026</p>
+          </article>
+        </div>
+
+        <div class="rows">
+          <article class="row">
+            <div>
+              <span class="kicker">Trabajo</span>
+              <h3><a class="tlink" href="https://alphalatam.click/blog/post/duro-golpe-al-empleo-con-241-200-puestos-perdidos-y-31-342-empresas-menos">Duro golpe al empleo con 241.200 puestos perdidos y 31.342 empresas menos</a></h3>
+            </div>
+            <span class="date">6 oct 2026</span>
+          </article>
+          <article class="row">
+            <div>
+              <span class="kicker">Investigación</span>
+              <h3><a class="tlink" href="https://alphalatam.click/blog/post/fotos-de-cerimedo-con-trump-jr-abren-nuevas-preguntas-sobre-la-red-de-corrupcion-que-llega-hasta-bolivia">Fotos de Cerimedo con Trump Jr. abren nuevas preguntas sobre la red de corrupción</a></h3>
+            </div>
+            <span class="date">1 oct 2026</span>
+          </article>
+          <article class="row">
+            <div>
+              <span class="kicker">Economía</span>
+              <h3><a class="tlink" href="https://alphalatam.click/blog/post/la-deuda-mas-alta-de-la-historia-lo-que-no-cuentan-algunos-titulares-sobre-las-finanzas-publicas-de-colombia">¿La deuda más alta de la historia? Lo que no cuentan algunos titulares</a></h3>
+            </div>
+            <span class="date">4 ago 2026</span>
+          </article>
+        </div>
+      </div>
+
+      <aside class="picks" aria-labelledby="picks-title">
+        <div class="picks-head" id="picks-title">Selección editorial</div>
+        <article class="pick">
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/quien-esta-pagando-la-nueva-sede-presidencial-en-barranquilla-las-preguntas-que-deja-una-remodelacion-sin-costo-oficial">¿Quién está pagando la nueva sede presidencial en Barranquilla?</a></h3>
+            <p class="meta">Investigación · 2 ago 2026</p>
+          </div>
+        </article>
+        <article class="pick">
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/la-primera-linea-el-movimiento-juvenil-que-redefinio-la-protesta-social-en-colombia">La Primera Línea: el movimiento que redefinió la protesta social</a></h3>
+            <p class="meta">Investigación · 5 ago 2026</p>
+          </div>
+        </article>
+        <article class="pick">
+          <span class="n" aria-hidden="true">03</span>
+          <div>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/celsia-la-empresa-detras-del-prestamo-de-us-100-millones-de-la-caf-que-despierta-preguntas-sobre-la-financiacion-de-la-transicion-energetica">Celsia y el préstamo de US$100 millones de la CAF</a></h3>
+            <p class="meta">Investigación · 27 jul 2026</p>
+          </div>
+        </article>
+        <article class="pick">
+          <span class="n" aria-hidden="true">04</span>
+          <div>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/el-gabinete-de-abelardo-18-ministros-viejas-alianzas-y-un-gobierno-que-llego-prometiendo-los-nunca">El gabinete de Abelardo: 18 ministros y viejas alianzas</a></h3>
+            <p class="meta">Investigación · 9 ago 2026</p>
+          </div>
+        </article>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== INVESTIGACIONES (BANDA) ===================== -->
+  <section class="band" aria-labelledby="inv-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="inv-title">Investigaciones</h2>
+          <div class="sub">Expedientes, datos y documentos · el bloque premium de la edición</div>
+        </div>
+        <a class="more" href="#">Ver todas →</a>
+      </div>
+
+      <div class="inv-grid">
+        <article class="inv">
+          <a class="media" href="https://alphalatam.click/blog/post/la-primera-linea-el-movimiento-juvenil-que-redefinio-la-protesta-social-en-colombia">
+            <img src="https://alphalatam.click/uploads/blog/blog_20260805_142802_a1b6caf9233e630b.webp" alt="La Primera Línea: el movimiento juvenil que redefinió la protesta social en Colombia" loading="lazy" decoding="async" width="600" height="400">
+          </a>
+          <span class="kicker">Expediente · Protesta social</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/la-primera-linea-el-movimiento-juvenil-que-redefinio-la-protesta-social-en-colombia">La Primera Línea: el movimiento juvenil que redefinió la protesta social en Colombia</a></h3>
+          <p class="meta">5 ago 2026</p>
+        </article>
+
+        <article class="inv">
+          <a class="media" href="https://alphalatam.click/blog/post/quien-esta-pagando-la-nueva-sede-presidencial-en-barranquilla-las-preguntas-que-deja-una-remodelacion-sin-costo-oficial">
+            <img src="https://alphalatam.click/uploads/blog/blog_20260731_131614_45bac41858e384b8.webp" alt="¿Quién está pagando la nueva sede presidencial en Barranquilla?" loading="lazy" decoding="async" width="600" height="400">
+          </a>
+          <span class="kicker">Expediente · Contratación</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/quien-esta-pagando-la-nueva-sede-presidencial-en-barranquilla-las-preguntas-que-deja-una-remodelacion-sin-costo-oficial">¿Quién está pagando la nueva sede presidencial en Barranquilla?</a></h3>
+          <p class="meta">2 ago 2026</p>
+        </article>
+
+        <article class="inv">
+          <a class="media" href="https://alphalatam.click/blog/post/el-gabinete-de-abelardo-18-ministros-viejas-alianzas-y-un-gobierno-que-llego-prometiendo-los-nunca">
+            <img src="https://alphalatam.click/uploads/blog/blog_20260809_160603_1b4e617b5f27d880.webp" alt="El gabinete de Abelardo: 18 ministros, viejas alianzas y un Gobierno que llegó prometiendo “los nunca”" loading="lazy" decoding="async" width="600" height="400">
+          </a>
+          <span class="kicker">Expediente · Poder</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/el-gabinete-de-abelardo-18-ministros-viejas-alianzas-y-un-gobierno-que-llego-prometiendo-los-nunca">El gabinete de Abelardo: 18 ministros, viejas alianzas y un Gobierno que llegó prometiendo “los nunca”</a></h3>
+          <p class="meta">9 ago 2026</p>
+        </article>
+      </div>
+
+      <div class="inv-list">
+        <article class="inv-row">
+          <div>
+            <span class="kicker">Datos · Energía</span>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/celsia-la-empresa-detras-del-prestamo-de-us-100-millones-de-la-caf-que-despierta-preguntas-sobre-la-financiacion-de-la-transicion-energetica">Celsia: la empresa detrás del préstamo de US$100 millones de la CAF</a></h3>
+          </div>
+          <span class="date">27 jul 2026</span>
+        </article>
+        <article class="inv-row">
+          <div>
+            <span class="kicker">Datos · Finanzas públicas</span>
+            <h3><a class="tlink" href="https://alphalatam.click/blog/post/la-deuda-mas-alta-de-la-historia-lo-que-no-cuentan-algunos-titulares-sobre-las-finanzas-publicas-de-colombia">¿La deuda más alta de la historia? Lo que no cuentan algunos titulares</a></h3>
+          </div>
+          <span class="date">4 ago 2026</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OPINIÓN ===================== -->
+  <section class="opinion" aria-labelledby="op-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="op-title">Opinión</h2>
+          <div class="sub">Firmas y análisis · las columnas se leen como opinión, no como noticia</div>
+        </div>
+        <a class="more" href="#">Ver todas →</a>
+      </div>
+
+      <div class="op-grid">
+        <article class="op">
+          <a class="media" href="https://alphalatam.click/blog/post/derroche-abeardo-12-000-millones-entre-aviones-y-una-posesion-presidencial-mientras-la-deuda-sigue-aumentando">
+            <img src="https://alphalatam.click/uploads/blog/blog_20261030_152743_06db609e7ce12ac4.webp" alt="Derroche abeardo: $12.000 millones entre aviones y una posesión presidencial" loading="lazy" decoding="async" width="480" height="600">
+          </a>
+          <span class="kicker">Opinión</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/derroche-abeardo-12-000-millones-entre-aviones-y-una-posesion-presidencial-mientras-la-deuda-sigue-aumentando">Derroche abeardo: $12.000 millones entre aviones y una posesión presidencial</a></h3>
+          <p class="by">Por <b>Redacción AlphaLatam</b> · 30 oct 2026</p>
+        </article>
+
+        <article class="op">
+          <a class="media" href="https://alphalatam.click/blog/post/que-hace-el-hijo-de-trump-junto-a-cerimedo-operador-vinculado-a-una-presunta-red-de-proteccion-al-narcotrafico-en-bolivia">
+            <img src="https://alphalatam.click/uploads/blog/blog_20261002_201843_2cb8d7a5ae125a1b.webp" alt="¿Qué hace el hijo de Trump junto a Cerimedo?" loading="lazy" decoding="async" width="480" height="600">
+          </a>
+          <span class="kicker">Opinión</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/que-hace-el-hijo-de-trump-junto-a-cerimedo-operador-vinculado-a-una-presunta-red-de-proteccion-al-narcotrafico-en-bolivia">¿Qué hace el hijo de Trump junto a Cerimedo, operador vinculado a una presunta red de protección al narcotráfico?</a></h3>
+          <p class="by">Por <b>Redacción AlphaLatam</b> · 2 oct 2026</p>
+        </article>
+
+        <article class="op">
+          <a class="media" href="https://alphalatam.click/blog/post/el-engano-de-la-democracia-en-colombia-votamos-cada-cuatro-anos-y-luego-nos-piden-devolver-las-llaves">
+            <img src="https://alphalatam.click/uploads/blog/blog_20260905_143737_4d18c91bec0bbc5d.webp" alt="El engaño de la democracia en Colombia" loading="lazy" decoding="async" width="480" height="600">
+          </a>
+          <span class="kicker">Opinión</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/el-engano-de-la-democracia-en-colombia-votamos-cada-cuatro-anos-y-luego-nos-piden-devolver-las-llaves">El engaño de la democracia en Colombia: votamos cada cuatro años y luego nos piden devolver las llaves</a></h3>
+          <p class="by">Por <b>Redacción AlphaLatam</b> · 5 sep 2026</p>
+        </article>
+
+        <article class="op">
+          <a class="media" href="https://alphalatam.click/blog/post/quien-gana-cuando-dejamos-de-ver-ciudadanos-y-empezamos-a-ver-enemigos">
+            <img src="https://alphalatam.click/uploads/blog/blog_20260816_205936_0e6f4703b87d10e8.webp" alt="¿Quién gana cuando dejamos de ver ciudadanos y empezamos a ver enemigos?" loading="lazy" decoding="async" width="480" height="600">
+          </a>
+          <span class="kicker">Opinión</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/quien-gana-cuando-dejamos-de-ver-ciudadanos-y-empezamos-a-ver-enemigos">¿Quién gana cuando dejamos de ver ciudadanos y empezamos a ver enemigos?</a></h3>
+          <p class="by">Por <b>Redacción AlphaLatam</b> · 16 ago 2026</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RADAR ===================== -->
+  <section class="wrap radar" aria-labelledby="radar-title">
+    <div class="sec-head">
+      <div>
+        <h2 id="radar-title">Radar</h2>
+        <div class="sub">Lo que circula en redes, con contexto y sin ruido</div>
+      </div>
+      <a class="more" href="#">Ver todo →</a>
+    </div>
+
+    <div class="radar-grid">
+      <article class="radar-item">
+        <a class="media" href="https://alphalatam.click/blog/post/milei-se-tiro-un-pedo-en-plena-conferencia-el-sospechoso-movimiento-que-esta-haciendo-reir-a-las-redes">
+          <img src="https://alphalatam.click/uploads/blog/blog_20261022_125408_0614d53d79b1924d.webp" alt="¿Milei se tiró un pedo en plena conferencia?" loading="lazy" decoding="async" width="300" height="300">
+        </a>
+        <div>
+          <span class="kicker">Radar</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/milei-se-tiro-un-pedo-en-plena-conferencia-el-sospechoso-movimiento-que-esta-haciendo-reir-a-las-redes">¿Milei se tiró un pedo en plena conferencia? El video que hace reír a las redes</a></h3>
+          <p class="meta">22 oct 2026</p>
+        </div>
+      </article>
+
+      <article class="radar-item">
+        <a class="media" href="https://alphalatam.click/blog/post/robo-a-plena-luz-del-dia-una-mujer-fue-atracada-mientras-varios-peatones-observaban">
+          <img src="https://alphalatam.click/uploads/blog/blog_20260927_170105_d48b3fd2cdc682b3.webp" alt="Robo a plena luz del día en Suba, Bogotá" loading="lazy" decoding="async" width="300" height="300">
+        </a>
+        <div>
+          <span class="kicker">Radar</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/robo-a-plena-luz-del-dia-una-mujer-fue-atracada-mientras-varios-peatones-observaban">Robo a plena luz del día: una mujer fue atracada mientras varios peatones observaban</a></h3>
+          <p class="meta">27 sep 2026</p>
+        </div>
+      </article>
+
+      <article class="radar-item">
+        <a class="media" href="https://alphalatam.click/blog/post/seis-meses-esperando-medicamentos-video-expone-reclamo-de-una-usuaria-contra-una-eps">
+          <img src="https://alphalatam.click/uploads/blog/blog_20260914_232716_0d5371444a7385b0.webp" alt="Seis meses esperando medicamentos" loading="lazy" decoding="async" width="300" height="300">
+        </a>
+        <div>
+          <span class="kicker">Radar</span>
+          <h3><a class="tlink" href="https://alphalatam.click/blog/post/seis-meses-esperando-medicamentos-video-expone-reclamo-de-una-usuaria-contra-una-eps">Seis meses esperando medicamentos: el reclamo de una usuaria contra una EPS</a></h3>
+          <p class="meta">14 sep 2026</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== PARTICIPA ===================== -->
+  <section class="participa" aria-labelledby="part-title">
+    <div class="wrap part-grid">
+      <div>
+        <span class="kicker">Participa · ejemplo</span>
+        <h3 id="part-title">¿Cuál debería ser la prioridad del debate público en 2027?</h3>
+        <div class="poll-opt"><span class="dot" aria-hidden="true"></span> Transparencia y contratación pública</div>
+        <div class="poll-opt"><span class="dot" aria-hidden="true"></span> Empleo, salarios y empresas</div>
+        <div class="poll-opt"><span class="dot" aria-hidden="true"></span> Salud y acceso a medicamentos</div>
+        <div class="poll-opt"><span class="dot" aria-hidden="true"></span> Tierra, ambiente y transición energética</div>
+        <p class="poll-note">Encuesta ilustrativa de la maqueta. Los resultados se publican el viernes.</p>
+      </div>
+
+      <div class="challenge">
+        <span class="kicker">Reto ciudadano · ejemplo</span>
+        <h3>Revisa un contrato de tu municipio</h3>
+        <p>Toma un contrato público, sigue la ruta del dinero y compártelo con la redacción. La evidencia ciudadana también es investigación.</p>
+        <button class="btn" type="button">
+          Participar
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BOLETÍN ===================== -->
+  <section class="wrap newsletter" id="boletin" aria-labelledby="news-title">
+    <h2 id="news-title">Una selección diaria de investigaciones y análisis. Sin ruido.</h2>
+    <p>Lo esencial para entender el poder, la economía y lo público. De lunes a viernes.</p>
+    <form class="news-form" action="#" method="post">
+      <label for="correo" class="skip">Correo electrónico</label>
+      <input id="correo" type="email" name="correo" placeholder="tu@correo.com" autocomplete="email" required>
+      <button type="submit" aria-label="Suscribirme al boletín">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+    </form>
+    <p class="news-small">Sin spam. Puedes darte de baja cuando quieras.</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="wordmark">AlphaLatam</span>
+        <p>Periodismo de investigación y datos para la ciudadanía. Evidencia antes que consigna.</p>
+      </div>
+
+      <nav class="foot-col" aria-label="Secciones">
+        <h4>Secciones</h4>
+        <a href="#">Noticias</a>
+        <a href="#">Opinión</a>
+        <a href="#">Investigaciones</a>
+        <a href="#">Datos</a>
+        <a href="#">Radar</a>
+      </nav>
+
+      <nav class="foot-col" aria-label="Institucional">
+        <h4>Legal</h4>
+        <a href="#">Quiénes somos</a>
+        <a href="#">Política editorial</a>
+        <a href="#">Transparencia</a>
+        <a href="#">Correcciones</a>
+        <a href="#">Privacidad</a>
+      </nav>
+
+      <nav class="foot-col redes" aria-label="Redes sociales">
+        <h4>Redes</h4>
+        <a href="#">X / Twitter</a>
+        <a href="#">Facebook</a>
+        <a href="#">YouTube</a>
+        <a href="#">RSS</a>
+      </nav>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 AlphaLatam · Todos los derechos reservados</span>
+      <div class="social">
+        <a href="#">X</a>
+        <a href="#">Facebook</a>
+        <a href="#">YouTube</a>
+        <a href="#">RSS</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('theme-toggle');
+  var saved=null;
+  try{ saved=localStorage.getItem('alpha-theme'); }catch(e){}
+  if(saved==='dark'||saved==='light'){ root.setAttribute('data-theme',saved); }
+  function sync(){
+    var dark=root.getAttribute('data-theme')==='dark';
+    btn.setAttribute('aria-pressed',dark?'true':'false');
+    btn.setAttribute('aria-label',dark?'Cambiar a edición diurna':'Cambiar a edición nocturna');
+  }
+  sync();
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{ localStorage.setItem('alpha-theme',next); }catch(e){}
+    sync();
+  });
+})();
+</script>
+</body>
+</html>

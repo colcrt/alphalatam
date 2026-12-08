@@ -194,18 +194,51 @@ Certificado Let's Encrypt wildcard `CN=*.alphalatam.click` con SANs `*.alphalata
 - [x] Emitir SSL y comprobar redirección HTTP→HTTPS.
 - [x] Cambiar DNS a `148.72.177.181` y verificar el dominio real.
 - [x] Configurar cron de backups (`scripts/cron-backup.php`).
-- [ ] Sincronizar el repositorio de GitHub con los cambios de producción (27 archivos difieren).
+- [x] Sincronizar el repositorio de GitHub con los cambios de producción (commit `c3374bd`).
 - [ ] Rotar credenciales (panel DirectAdmin, BD; opcionalmente `APP_KEY` y reCAPTCHA).
 - [ ] Tras unos días en producción, cancelar el hosting viejo.
 
-### Archivos locales relevantes
+### Archivos locales de trabajo
 
-- `_deploy_new/`: árbol de producción desplegado (con `.env` real).
-- `_old_host/htdocs/`: copia íntegra del hosting antiguo.
-- `_old_host/db/export-20261205-184024.sql`: dump verificado.
-- `alphalatam-new-host.zip`: paquete de despliegue.
-- `_panel.py`: cliente reutilizable de la API de DirectAdmin.
-- `_da_swagger.json`: especificación de la API del servidor.
-- `_new_db_credentials.txt`: credenciales de la BD nueva.
+> El 2026-12-06 se eliminaron los artefactos temporales de la migración: `_deploy_new/`, `_old_host/`, `alphalatam-new-host.zip`, `alphalatam-deploy.zip`, los scripts `_*.php` / `_*.py` y las pruebas `_*.txt`. La única copia local del sitio es esta carpeta.
+
+- El `.env` real de producción vive en el servidor: `/home/alphalat/domains/alphalatam.click/public_html/.env`.
+- Las credenciales de la base de datos y del panel están en DirectAdmin (HostFe).
+- Los backups automáticos se generan en el servidor, en `storage/backups/`.
 
 > No subir `.env` ni archivos `.sql` a GitHub.
+
+---
+
+## Rediseño del front público — “Edición Alpha” (2026-12-07)
+
+Trabajo local, sin despliegue todavía. Reemplaza el front Tailwind por el sistema visual aprobado en `template-front/`, sin tocar el panel de administración.
+
+### Qué cambió
+
+- **Layout público** (`templates/layouts/public.php`): cabecera navy pegajosa (fecha, logo, clima y mercados), menú de categorías pegajoso con logo compacto al hacer scroll, cinta de última hora, avisos de sesión, footer editorial y SEO/Open Graph. Se retiró el modo oscuro, Lucide y los estilos Tailwind del front; se conservan AdSense y GTM configurables por `.env` (`ADSENSE_CLIENT`, `GTM_ID`).
+- **Partial nuevos**: `partials/public/{header,footer,ad-slot,poll,pagination,legal-nav}.php` y `partials/breadcrumbs.php` reescrito.
+- **Portada**: `PortadaService` + `HomeController` + `templates/public/home.php` con tira de interés, destacados 60/40, últimas (1 grande + 2 apiladas + 8 tarjetas), Lo más leído + publicidad/encuesta, selección editorial de 12 tarjetas con reto 60/40, redes, investigaciones y boletín.
+- **Interiores**: artículo, listado por tipo y categoría, búsqueda, denuncias, cinco páginas legales, login/registro/recuperación y 404, todos con el mismo sistema visual (`assets/css/interior.css`, incluido en `assets/css/public.css`).
+- **Navegación**: `NavegacionService` usa las categorías reales de `blog_categorias` y cae a los tipos de contenido si no hay ninguna. Nueva ruta `/categoria/{slug}`.
+- **RSS**: `FeedController` + ruta `/feed` (RSS 2.0, últimas 40 publicaciones).
+- **Contador de lecturas**: migración `migrations/010_add_vistas_to_blog_posts.sql` (columna `vistas` + índice). `ArticuloService::registrarVista` suma una lectura por sesión y artículo; “Lo más leído” ordena por ese contador y cae a fecha si la migración no está aplicada.
+- **Boletín**: `BoletinController` responde JSON cuando la petición es AJAX y conserva el POST normal con flash + redirección al referer. El formulario usa el campo `email` y CSRF.
+- **Panel**: la pestaña de configuración del dashboard suma publicidad HTML, cinta de última hora, redes sociales y mercados (formato `Nombre | Valor | Variación | up/down`). Las claves se guardan en `configuraciones`.
+- **Helpers**: `media_box()` y `media_publica()` respetan imagen/video/GIF/embed y, si no hay media, pintan el bloque gris con proporción y medidas; se añadieron `tipo_label`, `tipo_url`, `fecha_larga_es`, `fecha_corta_es`, `tiempo_lectura`, `iniciales_autor`.
+- **JS**: `assets/js/public.js` maneja menú móvil, barras pegajosas, boletín AJAX, encuesta/reto (una clave de `localStorage` por bloque), embeds permitidos, copiar enlace y fecha/año.
+
+### Antes de desplegar
+
+1. Ejecutar la migración `010_add_vistas_to_blog_posts.sql` en producción.
+2. Revisar en el panel la publicidad, cinta, redes y mercados (si quedan vacíos se usan placeholders).
+3. Definir `ADSENSE_CLIENT` y `GTM_ID` en el `.env` del servidor (o dejar vacíos para no cargar scripts).
+4. Verificar `/`, `/blog`, `/categoria/<slug>`, `/blog/post/<slug>`, `/buscar?q=...`, `/feed`, `/denuncias`, `/legal/*`, `/login` y una ruta inexistente (404).
+5. Las imágenes siguen saliendo de `uploads/`; los posts sin imagen muestran el bloque gris con medidas, no un hueco roto.
+
+### Notas
+
+- No se modificó `agentes_alphalatam` ni ningún otro sistema de `D:\Aplicaciones_opencode`.
+- No se hizo ninguna petición a `alphalatam.click`.
+- Sin commit ni push: los cambios quedan en el árbol de trabajo para revisión.
+

@@ -11,18 +11,20 @@ class BuscadorController
 {
     public function index(): void
     {
-        $termino = trim($_GET['q'] ?? '');
+        $q = $_GET['q'] ?? '';
+        $termino = is_string($q) ? trim($q) : '';
         $resultados = [];
 
         if ($termino !== '') {
-            $service = new BusquedaService();
-            $resultados = $service->buscarGlobal($termino);
+            $resultados = (new BusquedaService())->buscarPosts($termino);
         }
 
         View::render('public.buscar.index', [
             'termino' => $termino,
             'resultados' => $resultados,
             'total' => count($resultados),
+            'pageTitle' => $termino !== '' ? 'Buscar: ' . $termino . ' — AlphaLatam' : 'Buscar — AlphaLatam',
+            'metaDescription' => 'Busca investigaciones, noticias y análisis en el archivo de AlphaLatam.',
         ]);
     }
 }

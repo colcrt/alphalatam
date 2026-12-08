@@ -1,18 +1,42 @@
 <?php
 declare(strict_types=1);
-$pageTitle = 'Página no encontrada';
+
+/**
+ * 404 — Edición Alpha.
+ * Se carga directamente desde Response::notFound(), así que arma su propio layout.
+ */
+
 ob_start();
 ?>
-<div class="min-h-[60vh] flex items-center justify-center px-4 py-12">
-    <div class="text-center">
-        <div class="text-8xl font-extrabold text-slate-200 dark:text-slate-800 mb-4">404</div>
-        <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-3">Página no encontrada</h1>
-        <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-md mx-auto">La página que buscas no existe o fue movida a otra ubicación.</p>
-        <a href="<?= url('/') ?>" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 transition-all">
-            <i data-lucide="home" class="w-5 h-5"></i> Volver al inicio
-        </a>
-    </div>
+
+<div class="wrap error-page">
+  <span class="error-code" aria-hidden="true">404</span>
+  <h1>No encontramos esta página</h1>
+  <p>El enlace puede estar roto o la publicación cambió de dirección. Prueba con el archivo, la portada o el buscador.</p>
+
+  <div class="error-actions">
+    <a class="btn-primary" href="<?= url('/') ?>">Volver a la portada</a>
+    <a class="btn-ghost" href="<?= url('/blog') ?>">Ver el archivo</a>
+  </div>
+
+  <form class="search-form" role="search" action="<?= esc(route('buscador.index')) ?>" method="get">
+    <label class="skip" for="q-404">Buscar</label>
+    <input id="q-404" type="search" name="q" placeholder="Buscar en AlphaLatam" autocomplete="off" required>
+    <button type="submit">Buscar</button>
+  </form>
+
+  <div class="error-links">
+    <a href="<?= url('/blog/investigacion') ?>">Investigaciones</a>
+    <a href="<?= url('/blog/opinion') ?>">Opinión</a>
+    <a href="<?= url('/denuncias') ?>">Denuncias</a>
+    <a href="<?= url('/legal/quienes-somos') ?>">Quiénes somos</a>
+  </div>
 </div>
+
 <?php
 $content = ob_get_clean();
-require __DIR__ . '/layouts/public.php';
+
+\App\Core\View::renderLayout('public', $content, [
+    'pageTitle' => 'Página no encontrada — AlphaLatam',
+    'metaDescription' => 'La página que buscas no existe o cambió de dirección.',
+]);

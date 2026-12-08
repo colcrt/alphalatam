@@ -96,9 +96,12 @@ class DenunciaController
 
     private function guardarOld(Request $request): void
     {
-        foreach (['titulo', 'hechos', 'evidencias', 'email_contacto'] as $campo) {
-            Session::set("_old_{$campo}", (string) $request->input($campo, ''));
-        }
+        Session::flash('old', $request->only([
+            'titulo',
+            'hechos',
+            'evidencias',
+            'email_contacto',
+        ]));
     }
 
     private function verifyRecaptcha(Request $request): bool

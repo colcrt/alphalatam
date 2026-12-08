@@ -79,6 +79,11 @@ class DashboardController
                 'registro_habilitado' => $configService->registroHabilitado(),
                 'encuesta' => $configService->obtener('encuesta_activa'),
                 'reto' => $configService->obtener('reto_activa'),
+                'publicidad_html' => (string) ($configService->obtener('portada_publicidad_html', '') ?? ''),
+                'ticker_texto' => (string) ($configService->obtener('ticker_texto', '') ?? ''),
+                'ticker_url' => (string) ($configService->obtener('ticker_url', '') ?? ''),
+                'redes' => (array) ($configService->obtener('redes_sociales', []) ?? []),
+                'mercados' => (array) ($configService->obtener('mercados_indicadores', []) ?? []),
             ];
         }
 
@@ -202,6 +207,34 @@ class DashboardController
                 'respuesta_correcta' => $retoCorrecta,
             ], 'general');
         }
+
+        $configService->guardar('portada_publicidad_html', trim((string) ($_POST['portada_publicidad_html'] ?? '')), 'portada');
+        $configService->guardar('ticker_texto', trim((string) ($_POST['ticker_texto'] ?? '')), 'portada');
+        $configService->guardar('ticker_url', trim((string) ($_POST['ticker_url'] ?? '')), 'portada');
+
+        $redes = [];
+        foreach (['x', 'facebook', 'instagram', 'youtube', 'tiktok'] as $clave) {
+            $valor = trim((string) ($_POST['redes_' . $clave] ?? ''));
+            if ($valor !== '') {
+                $redes[$clave] = $valor;
+            }
+        }
+        $configService->guardar('redes_sociales', $redes, 'portada');
+
+        $mercados = [];
+        foreach (preg_split('/\r?\n/', (string) ($_POST['mercados_indicadores'] ?? '')) as $linea) {
+            $partes = array_map('trim', explode('|', $linea));
+            if (($partes[0] ?? '') === '') {
+                continue;
+            }
+            $mercados[] = [
+                'nombre' => $partes[0],
+                'valor' => $partes[1] ?? '',
+                'variacion' => $partes[2] ?? '',
+                'direccion' => (($partes[3] ?? 'up') === 'down') ? 'down' : 'up',
+            ];
+        }
+        $configService->guardar('mercados_indicadores', $mercados, 'portada');
 
         Session::flash('exito', 'Configuración actualizada correctamente.');
         header('Location: ' . url('/admin/dashboard'));

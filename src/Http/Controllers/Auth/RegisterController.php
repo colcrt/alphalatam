@@ -56,6 +56,7 @@ class RegisterController
 
         if ($validator->fails()) {
             Session::flash('errors', $validator->errors());
+            Session::flash('error', $validator->firstError() ?? 'Revisa los datos del formulario.');
             Session::flash('old', $request->only(['name', 'email']));
             Response::redirect('/register');
             return;

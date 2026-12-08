@@ -4,40 +4,78 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
-use App\Core\View;
 use App\Core\Response;
+use App\Core\View;
 use App\Database\Connection;
+use App\Database\QueryBuilder;
+use App\Services\ArticuloService;
+use App\Services\NavegacionService;
+use App\Services\PortadaService;
 
 class BlogController
 {
-    public function index(): void
+    private const TIPOS = ['noticia', 'opinion', 'investigacion', 'redes_sociales'];
+
+    public function index(?string $tipoRuta = null): void
     {
-        $page = (int) ($_GET['page'] ?? 1);
-        $tipoFiltro = $_GET['tipo'] ?? null;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $tipo = $tipoRuta ?: ($_GET['tipo'] ?? null);
 
-        $query = Connection::table('blog_posts')
-            ->where('blog_posts.status', 'publicado')
-            ->whereNull('blog_posts.deleted_at')
-            ->leftJoin('blog_categorias', 'blog_categorias.id', '=', 'blog_posts.categoria_id')
-            ->leftJoin('users', 'users.id', '=', 'blog_posts.autor_id')
-            ->select(
-                'blog_posts.*',
-                'blog_categorias.nombre as categoria_nombre',
-                'users.name as autor_nombre'
-            );
+        if (!is_string($tipo) || !in_array($tipo, self::TIPOS, true)) {
+            $tipo = null;
+        }
 
-        if ($tipoFiltro && in_array($tipoFiltro, ['noticia', 'opinion', 'investigacion', 'redes_sociales'])) {
-            $query = $query->where('blog_posts.tipo', $tipoFiltro);
+        $query = $this->base();
+
+        if ($tipo !== null) {
+            $query = $query->where('blog_posts.tipo', $tipo);
         }
 
         $paginator = $query
             ->orderByDesc('blog_posts.published_at')
             ->orderByDesc('blog_posts.id')
-            ->paginate(15, $page);
+            ->paginate(12, $page);
 
         View::render('public.blog.index', [
             'paginator' => $paginator,
-            'tipoActual' => $tipoFiltro,
+            'tipoActual' => $tipo,
+            'categoria' => null,
+            'menu' => (new NavegacionService())->categorias(),
+            'pageTitle' => $this->tituloListado($tipo, null),
+        ]);
+    }
+
+    public function categoria(string $slug): void
+    {
+        $categoria = null;
+
+        try {
+            $categoria = Connection::table('blog_categorias')
+                ->where('slug', $slug)
+                ->first();
+        } catch (\Throwable $e) {
+            $categoria = null;
+        }
+
+        if (!$categoria) {
+            Response::notFound();
+            return;
+        }
+
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+
+        $paginator = $this->base()
+            ->where('blog_posts.categoria_id', (int) $categoria->id)
+            ->orderByDesc('blog_posts.published_at')
+            ->orderByDesc('blog_posts.id')
+            ->paginate(12, $page);
+
+        View::render('public.blog.index', [
+            'paginator' => $paginator,
+            'tipoActual' => null,
+            'categoria' => $categoria,
+            'menu' => (new NavegacionService())->categorias(),
+            'pageTitle' => (string) $categoria->nombre . ' — AlphaLatam',
         ]);
     }
 
@@ -54,32 +92,110 @@ class BlogController
             return;
         }
 
-        $categoria = null;
-        if ($post->categoria_id) {
-            $categoria = Connection::table('blog_categorias')
-                ->where('id', $post->categoria_id)
-                ->first();
+        $servicio = new ArticuloService();
+        $categoria = $servicio->categoria($post->categoria_id ? (int) $post->categoria_id : null);
+        $autor = $servicio->autor($post->autor_id ? (int) $post->autor_id : null);
+        $comentarios = $servicio->comentarios((int) $post->id);
+        $relacionados = $servicio->relacionados($post, 3);
+
+        try {
+            $servicio->registrarVista((int) $post->id);
+        } catch (\Throwable $e) {
+            // Nunca se rompe la nota por el contador de lecturas.
         }
 
-        $autor = null;
-        if ($post->autor_id) {
-            $autor = Connection::table('users')
-                ->where('id', $post->autor_id)
-                ->first();
+        $portada = (string) ($post->imagen_destacada_path ?? '');
+        $descripcion = trim((string) ($post->extracto ?? ''));
+        if ($descripcion === '') {
+            $descripcion = str_limit(trim(strip_tags((string) ($post->contenido ?? ''))), 160);
         }
 
-        $comentarios = Connection::table('blog_comentarios')
-            ->where('blog_post_id', $post->id)
-            ->whereNull('parent_id')
-            ->where('status', 'aprobado')
-            ->orderByDesc('created_at')
-            ->get();
+        $breadcrumbs = [];
+        if ($categoria) {
+            $breadcrumbs[] = [
+                'nombre' => (string) $categoria->nombre,
+                'url' => url('/categoria/' . $categoria->slug),
+            ];
+        }
+        $breadcrumbs[] = ['nombre' => (string) $post->titulo, 'url' => ''];
 
         View::render('public.blog.show', [
             'post' => $post,
             'categoria' => $categoria,
             'autor' => $autor,
             'comentarios' => $comentarios,
+            'relacionados' => $relacionados,
+            'publicidad' => (new PortadaService())->publicidad(),
+            'breadcrumbs' => $breadcrumbs,
+            'pageTitle' => (string) $post->titulo . ' — AlphaLatam',
+            'metaDescription' => $descripcion,
+            'canonical' => url('/blog/post/' . $post->slug),
+            'ogImage' => $portada !== '' ? asset('uploads/' . $portada) : '',
+            'ogType' => 'article',
+            'jsonLd' => $this->jsonLd($post, $autor, $categoria, $portada),
         ]);
+    }
+
+    private function base(): QueryBuilder
+    {
+        return Connection::table('blog_posts')
+            ->leftJoin('blog_categorias', 'blog_categorias.id', '=', 'blog_posts.categoria_id')
+            ->leftJoin('users', 'users.id', '=', 'blog_posts.autor_id')
+            ->select(
+                'blog_posts.*',
+                'blog_categorias.nombre as categoria_nombre',
+                'blog_categorias.slug as categoria_slug',
+                'users.name as autor_nombre'
+            )
+            ->where('blog_posts.status', 'publicado')
+            ->whereNull('blog_posts.deleted_at');
+    }
+
+    private function tituloListado(?string $tipo, ?object $categoria): string
+    {
+        if ($categoria) {
+            return (string) $categoria->nombre . ' — AlphaLatam';
+        }
+
+        $mapa = [
+            'noticia' => 'Últimas noticias',
+            'opinion' => 'Opinión y análisis',
+            'investigacion' => 'Investigaciones',
+            'redes_sociales' => 'Redes sociales',
+        ];
+
+        return ($mapa[$tipo] ?? 'Todas las publicaciones') . ' — AlphaLatam';
+    }
+
+    private function jsonLd(object $post, ?object $autor, ?object $categoria, string $portada): array
+    {
+        $datos = [
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            'headline' => (string) $post->titulo,
+            'description' => (string) ($post->extracto ?? ''),
+            'datePublished' => date('c', strtotime((string) ($post->published_at ?? 'now'))),
+            'dateModified' => date('c', strtotime((string) ($post->updated_at ?? $post->published_at ?? 'now'))),
+            'mainEntityOfPage' => url('/blog/post/' . $post->slug),
+            'author' => [
+                '@type' => 'Person',
+                'name' => $autor?->name ?? 'Redacción AlphaLatam',
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'AlphaLatam',
+                'url' => url('/'),
+            ],
+        ];
+
+        if ($categoria) {
+            $datos['articleSection'] = (string) $categoria->nombre;
+        }
+
+        if ($portada !== '') {
+            $datos['image'] = [asset('uploads/' . $portada)];
+        }
+
+        return $datos;
     }
 }
