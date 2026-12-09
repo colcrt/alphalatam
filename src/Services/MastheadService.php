@@ -9,12 +9,14 @@ use App\Database\Connection;
 
 /**
  * Datos de la cabecera: fecha editorial, clima, mercados y cinta de última hora.
- * El clima intenta Open-Meteo con caché de 30 minutos y siempre cae a los
- * valores guardados en configuración si la API no responde.
+ * El clima se consulta a Open-Meteo y los pares de divisas a AwesomeAPI; ambos
+ * guardan caché de 8 horas, es decir, como máximo tres actualizaciones al día.
+ * Si las APIs no responden se usan los últimos valores conocidos o los
+ * configurados en el panel.
  */
 class MastheadService
 {
-    private const CACHE_TTL = 1800;
+    private const CACHE_TTL = 28800;
 
     public function datos(): array
     {
@@ -63,39 +65,201 @@ class MastheadService
                 return $this->combinarClima($ciudades, $remoto);
             }
 
-            // Evita reintentar en cada visita si la API está caída o bloqueada.
-            $this->guardarCache('clima', [], 600);
+            // Si la API falla se mantienen las últimas temperaturas conocidas
+            // y se reintenta en 30 minutos; sin caché previa, en una hora.
+            if (is_array($cache) && !empty($cache['datos'])) {
+                $this->guardarCache('clima', (array) $cache['datos'], 1800);
+                return $this->combinarClima($ciudades, (array) $cache['datos']);
+            }
+
+            $this->guardarCache('clima', [], 3600);
         }
 
         return $this->combinarClima($ciudades, []);
     }
 
+    /**
+     * Indicadores de mercado. Los pares de divisas (USD/COP, USD/MXN…) se
+     * consultan a AwesomeAPI y se guardan en caché 8 horas: como máximo tres
+     * actualizaciones al día. Los indicadores que no son pares de divisas
+     * (por ejemplo WTI) conservan el valor configurado en el panel.
+     */
     public function mercados(): array
     {
-        $guardados = $this->config()->obtener('mercados_indicadores');
+        $items = $this->mercadosConfigurados();
 
-        if (is_array($guardados) && $guardados !== []) {
-            $salida = [];
-            foreach ($guardados as $item) {
-                if (!is_array($item) || empty($item['nombre'])) {
-                    continue;
-                }
-                $salida[] = [
-                    'nombre' => (string) $item['nombre'],
-                    'valor' => (string) ($item['valor'] ?? ''),
-                    'variacion' => (string) ($item['variacion'] ?? ''),
-                    'direccion' => ($item['direccion'] ?? '') === 'down' ? 'down' : 'up',
-                ];
-            }
-            if ($salida !== []) {
-                return $salida;
+        $cache = $this->leerCache('mercados');
+        if (is_array($cache) && isset($cache['ts'], $cache['datos'])) {
+            $ttl = (int) ($cache['ttl'] ?? self::CACHE_TTL);
+            if ((time() - (int) $cache['ts']) < $ttl) {
+                return $this->combinarMercados($items, (array) $cache['datos']);
             }
         }
 
-        return [
-            ['nombre' => 'WTI', 'valor' => 'US$ 71,32', 'variacion' => '+0,8 %', 'direccion' => 'up'],
-            ['nombre' => 'USD/COP', 'valor' => '$ 4.012', 'variacion' => '−0,3 %', 'direccion' => 'down'],
+        $pares = [];
+        foreach ($items as $item) {
+            if ($item['par'] !== null) {
+                $pares[$item['par']] = $item['par'];
+            }
+        }
+
+        if ($pares !== [] && $this->puedeConsultarRemoto()) {
+            $remoto = $this->consultarAwesomeApi(array_values($pares));
+            if ($remoto !== []) {
+                $this->guardarCache('mercados', $remoto);
+                return $this->combinarMercados($items, $remoto);
+            }
+
+            // La API falló: se conserva la última cotización conocida y se
+            // reintenta en 30 minutos (las actualizaciones exitosas siguen
+            // limitadas a tres al día).
+            if (is_array($cache) && !empty($cache['datos']) && is_array($cache['datos'])) {
+                $this->guardarCache('mercados', (array) $cache['datos'], 1800);
+                return $this->combinarMercados($items, (array) $cache['datos']);
+            }
+
+            $this->guardarCache('mercados', [], 1800);
+        }
+
+        return $this->combinarMercados($items, []);
+    }
+
+    private function mercadosConfigurados(): array
+    {
+        $default = [
+            ['nombre' => 'USD/COP', 'valor' => '', 'variacion' => '', 'direccion' => 'up', 'par' => 'USD-COP'],
+            ['nombre' => 'USD/MXN', 'valor' => '', 'variacion' => '', 'direccion' => 'up', 'par' => 'USD-MXN'],
+            ['nombre' => 'USD/BRL', 'valor' => '', 'variacion' => '', 'direccion' => 'up', 'par' => 'USD-BRL'],
+            ['nombre' => 'USD/CLP', 'valor' => '', 'variacion' => '', 'direccion' => 'up', 'par' => 'USD-CLP'],
         ];
+
+        try {
+            $guardados = $this->config()->obtener('mercados_indicadores');
+        } catch (\Throwable $e) {
+            return $default;
+        }
+
+        if (!is_array($guardados) || $guardados === []) {
+            return $default;
+        }
+
+        $salida = [];
+        foreach ($guardados as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $nombre = trim((string) ($item['nombre'] ?? ''));
+            if ($nombre === '') {
+                continue;
+            }
+            $salida[] = [
+                'nombre' => $nombre,
+                'valor' => (string) ($item['valor'] ?? ''),
+                'variacion' => (string) ($item['variacion'] ?? ''),
+                'direccion' => ($item['direccion'] ?? '') === 'down' ? 'down' : 'up',
+                'par' => $this->parDesdeNombre($nombre),
+            ];
+        }
+
+        return $salida !== [] ? $salida : $default;
+    }
+
+    private function combinarMercados(array $items, array $remoto): array
+    {
+        $salida = [];
+        foreach ($items as $item) {
+            $dato = $item['par'] !== null && isset($remoto[$item['par']]) && is_array($remoto[$item['par']])
+                ? $remoto[$item['par']]
+                : null;
+
+            $valor = (string) ($dato['valor'] ?? $item['valor']);
+            $variacion = (string) ($dato['variacion'] ?? $item['variacion']);
+
+            $salida[] = [
+                'nombre' => $item['nombre'],
+                'valor' => $valor !== '' ? $valor : '—',
+                'variacion' => $variacion,
+                'direccion' => $dato['direccion'] ?? $item['direccion'],
+            ];
+        }
+
+        return $salida;
+    }
+
+    private function consultarAwesomeApi(array $pares): array
+    {
+        $validos = [];
+        foreach ($pares as $par) {
+            if (preg_match('/^[A-Z]{3}-[A-Z]{3}$/', $par) === 1) {
+                $validos[] = $par;
+            }
+        }
+
+        if ($validos === []) {
+            return [];
+        }
+
+        $respuesta = $this->obtenerRespuesta(
+            'https://economia.awesomeapi.com.br/json/last/' . implode(',', $validos)
+        );
+        if ($respuesta === null) {
+            return [];
+        }
+
+        $json = json_decode($respuesta, true);
+        if (!is_array($json)) {
+            return [];
+        }
+
+        $salida = [];
+        foreach ($validos as $par) {
+            $dato = $json[str_replace('-', '', $par)] ?? null;
+            if (!is_array($dato) || !is_numeric($dato['bid'] ?? null)) {
+                continue;
+            }
+
+            $destino = strtoupper((string) ($dato['codein'] ?? substr($par, -3)));
+            $decimales = in_array($destino, ['CLP', 'COP', 'PYG'], true) ? 0 : 2;
+            $pct = is_numeric($dato['pctChange'] ?? null) ? (float) $dato['pctChange'] : 0.0;
+
+            $salida[$par] = [
+                'valor' => $this->simboloMoneda($destino) . number_format((float) $dato['bid'], $decimales, ',', '.'),
+                'variacion' => ($pct < 0 ? '−' : '+') . number_format(abs($pct), 2, ',', '.') . ' %',
+                'direccion' => $pct < 0 ? 'down' : 'up',
+            ];
+        }
+
+        return $salida;
+    }
+
+    private function simboloMoneda(string $codigo): string
+    {
+        return match ($codigo) {
+            'BRL' => 'R$ ',
+            'PEN' => 'S/ ',
+            'BOB' => 'Bs ',
+            'PYG' => 'Gs. ',
+            'UYU' => '$U ',
+            'VES' => 'Bs. ',
+            'USD' => 'US$ ',
+            default => '$ ',
+        };
+    }
+
+    private function parDesdeNombre(string $nombre): ?string
+    {
+        $limpio = strtoupper($nombre);
+        $limpio = preg_replace('/[^A-Z\/\-]/', '', $limpio) ?? '';
+        $limpio = str_replace('/', '-', $limpio);
+
+        if (preg_match('/^[A-Z]{3}-[A-Z]{3}$/', $limpio) === 1) {
+            return $limpio;
+        }
+        if (preg_match('/^[A-Z]{6}$/', $limpio) === 1) {
+            return substr($limpio, 0, 3) . '-' . substr($limpio, 3, 3);
+        }
+
+        return null;
     }
 
     public function ticker(): ?array
@@ -166,9 +330,11 @@ class MastheadService
 
     public function limpiarCache(): void
     {
-        $ruta = $this->rutaCache('clima');
-        if (is_file($ruta)) {
-            @unlink($ruta);
+        foreach (['clima', 'mercados'] as $nombre) {
+            $ruta = $this->rutaCache($nombre);
+            if (is_file($ruta)) {
+                @unlink($ruta);
+            }
         }
     }
 
@@ -219,7 +385,58 @@ class MastheadService
             }
         }
 
-        return $ciudades !== [] && ini_get('allow_url_fopen');
+        return $ciudades !== [] && $this->puedeConsultarRemoto();
+    }
+
+    private function puedeConsultarRemoto(): bool
+    {
+        return function_exists('curl_init') || (bool) ini_get('allow_url_fopen');
+    }
+
+    /**
+     * GET simple con cURL y, si no está disponible o falla, con file_get_contents.
+     */
+    private function obtenerRespuesta(string $url): ?string
+    {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            if ($ch !== false) {
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_CONNECTTIMEOUT => 3,
+                    CURLOPT_TIMEOUT => 5,
+                    CURLOPT_USERAGENT => 'AlphaLatam/1.0 (+' . url('/') . ')',
+                ]);
+                $respuesta = curl_exec($ch);
+                $estado = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+
+                if (is_string($respuesta) && $respuesta !== '' && $estado >= 200 && $estado < 300) {
+                    return $respuesta;
+                }
+            }
+        }
+
+        if (!ini_get('allow_url_fopen')) {
+            return null;
+        }
+
+        $contexto = stream_context_create([
+            'http' => [
+                'timeout' => 4,
+                'user_agent' => 'AlphaLatam/1.0 (+' . url('/') . ')',
+                'ignore_errors' => true,
+            ],
+        ]);
+
+        try {
+            $respuesta = @file_get_contents($url, false, $contexto);
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        return is_string($respuesta) && $respuesta !== '' ? $respuesta : null;
     }
 
     private function consultarOpenMeteo(array $ciudades): array
@@ -230,21 +447,8 @@ class MastheadService
             . '&longitude=' . rawurlencode($lon)
             . '&current=temperature_2m&timezone=America%2FBogota';
 
-        $contexto = stream_context_create([
-            'http' => [
-                'timeout' => 3,
-                'user_agent' => 'AlphaLatam/1.0 (+' . url('/') . ')',
-                'ignore_errors' => true,
-            ],
-        ]);
-
-        try {
-            $respuesta = @file_get_contents($url, false, $contexto);
-        } catch (\Throwable $e) {
-            return [];
-        }
-
-        if (!is_string($respuesta) || $respuesta === '') {
+        $respuesta = $this->obtenerRespuesta($url);
+        if ($respuesta === null) {
             return [];
         }
 

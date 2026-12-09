@@ -418,8 +418,8 @@ ob_start();
                                         <label for="mercados_indicadores" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Mercados (una línea por indicador)</label>
                                         <textarea id="mercados_indicadores" name="mercados_indicadores" rows="3"
                                                   class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all resize-y"
-                                                  placeholder="WTI | US$ 71,32 | +0,8 % | up&#10;USD/COP | $ 4.012 | −0,3 % | down"><?= esc($mercadosTexto) ?></textarea>
-                                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Formato: Nombre | Valor | Variación | up/down. Si queda vacío se usan los valores por defecto.</p>
+                                                  placeholder="USD/COP | $ 3.500 | −0,2 % | down&#10;USD/MXN | $ 19,83 | +0,3 % | up"><?= esc($mercadosTexto) ?></textarea>
+                                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Formato: Nombre | Valor | Variación | up/down. Los pares de divisas (USD/COP, USD/MXN, USD/BRL, USD/CLP…) se actualizan solos hasta 3 veces al día; los demás indicadores conservan el valor escrito aquí. Si queda vacío se usan esos cuatro pares.</p>
                                     </div>
                                 </div>
                             </div>
