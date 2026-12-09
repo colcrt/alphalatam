@@ -86,9 +86,10 @@ class SitemapController
             $this->agregar($xml, $baseUrl . '/denuncias', $hoy, 'monthly', '0.5');
             $this->agregar($xml, $baseUrl . '/legal/quienes-somos', $hoy, 'yearly', '0.4');
             $this->agregar($xml, $baseUrl . '/legal/politica-editorial', $hoy, 'yearly', '0.4');
-            $this->agregar($xml, $baseUrl . '/legal/politicas-legales', $hoy, 'yearly', '0.3');
+            $this->agregar($xml, $baseUrl . '/legal/terminos-y-condiciones', $hoy, 'yearly', '0.3');
             $this->agregar($xml, $baseUrl . '/legal/transparencia', $hoy, 'yearly', '0.3');
             $this->agregar($xml, $baseUrl . '/legal/politica-privacidad', $hoy, 'yearly', '0.3');
+            $this->agregar($xml, $baseUrl . '/legal/politica-cookies', $hoy, 'yearly', '0.3');
 
             http_response_code(200);
             echo $xml->asXML();

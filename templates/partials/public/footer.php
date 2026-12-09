@@ -8,29 +8,7 @@
       <div class="foot-brand">
         <a class="logo" href="<?= url('/') ?>">AlphaLatam</a>
         <p>Información veraz, análisis independiente y seguimiento a casos de corrupción. Datos y hechos para la ciudadanía.</p>
-      </div>
-
-      <nav class="foot-col" aria-label="Secciones">
-        <h4>Secciones</h4>
-        <a href="<?= url('/blog?tipo=noticia') ?>">Noticias</a>
-        <a href="<?= url('/blog?tipo=opinion') ?>">Opinión</a>
-        <a href="<?= url('/blog?tipo=investigacion') ?>">Investigaciones</a>
-        <a href="<?= url('/denuncias') ?>">Denuncias</a>
-        <a href="<?= url('/blog') ?>">Blog</a>
-      </nav>
-
-      <nav class="foot-col" aria-label="Legal">
-        <h4>Legal</h4>
-        <a href="<?= url('/legal/quienes-somos') ?>">Quiénes somos</a>
-        <a href="<?= url('/legal/politicas-legales') ?>">Políticas legales</a>
-        <a href="<?= url('/legal/politica-editorial') ?>">Política editorial</a>
-        <a href="<?= url('/legal/transparencia') ?>">Transparencia</a>
-        <a href="<?= url('/legal/politica-privacidad') ?>">Privacidad</a>
-      </nav>
-
-      <nav class="foot-col redes" aria-label="Redes sociales">
-        <h4>Síguenos</h4>
-        <div class="social-links">
+        <div class="social-links" aria-label="Síguenos">
           <a href="<?= esc($redes['x']) ?>" <?= $redes['x'] !== '#' ? 'target="_blank" rel="noopener"' : '' ?> aria-label="X / Twitter">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3l7.3-8.4L1.5 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7 3.7H5.2L17.8 20Z"/></svg>
           </a>
@@ -44,6 +22,29 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm-2-8v3a5 5 0 0 1 5 5h3a8 8 0 0 0-8-8Zm0-7v3a12 12 0 0 1 12 12h3A15 15 0 0 0 3 6Z"/></svg>
           </a>
         </div>
+      </div>
+
+      <nav class="foot-col" aria-label="Secciones">
+        <h4>Secciones</h4>
+        <a href="<?= url('/blog?tipo=noticia') ?>">Noticias</a>
+        <a href="<?= url('/blog?tipo=opinion') ?>">Opinión</a>
+        <a href="<?= url('/blog?tipo=investigacion') ?>">Investigaciones</a>
+        <a href="<?= url('/blog') ?>">Blog</a>
+      </nav>
+
+      <nav class="foot-col is-plain" aria-label="Institucional">
+        <a href="<?= url('/legal/quienes-somos') ?>">Quiénes somos</a>
+        <a href="<?= url('/legal/politica-editorial') ?>">Política editorial</a>
+        <a href="<?= url('/legal/transparencia') ?>">Transparencia</a>
+        <a href="<?= url('/denuncias') ?>">Denuncias</a>
+        <a href="mailto:<?= esc(contacto_email()) ?>">Contacto</a>
+      </nav>
+
+      <nav class="foot-col" aria-label="Legal">
+        <h4>Legal</h4>
+        <a href="<?= url('/legal/terminos-y-condiciones') ?>">Términos y condiciones</a>
+        <a href="<?= url('/legal/politica-privacidad') ?>">Política de privacidad</a>
+        <a href="<?= url('/legal/politica-cookies') ?>">Política de cookies</a>
       </nav>
     </div>
 

@@ -10,7 +10,7 @@ ob_start();
 
     <div class="legal-body">
       <header class="page-head">
-        <span class="kicker">Institucional</span>
+        <span class="kicker">Legal</span>
         <h1>Política de privacidad</h1>
         <p class="page-deck">Qué datos recopilamos, para qué los usamos y cómo ejercer tus derechos.</p>
         <p class="updated">Última actualización: <?= date('d/m/Y') ?></p>
@@ -67,6 +67,6 @@ $content = ob_get_clean();
     'metaDescription' => 'Política de privacidad de AlphaLatam: datos, cookies y derechos del usuario.',
     'canonical' => url('/legal/politica-privacidad'),
     'breadcrumbs' => [
-        ['nombre' => 'Privacidad', 'url' => ''],
+        ['nombre' => 'Política de privacidad', 'url' => ''],
     ],
 ]);

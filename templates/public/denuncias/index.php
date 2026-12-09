@@ -49,7 +49,7 @@ ob_start();
             <input type="checkbox" id="acepta_terminos" name="acepta_terminos" value="1" required>
             <span>
               Declaro que la información que proporciono es veraz según mi conocimiento y acepto los
-              <a href="<?= url('/legal/politicas-legales') ?>">términos legales</a> y la
+              <a href="<?= url('/legal/terminos-y-condiciones') ?>">términos y condiciones</a> y la
               <a href="<?= url('/legal/politica-privacidad') ?>">política de privacidad</a>.
               Entiendo que la publicación de los hechos queda a criterio del equipo editorial.
               <span class="req">*</span>

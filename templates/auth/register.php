@@ -43,7 +43,7 @@ ob_start();
         <span>¿Ya tienes cuenta? <a href="<?= url('/login') ?>">Inicia sesión</a></span>
       </div>
 
-      <p class="auth-note">Al registrarte aceptas nuestra <a href="<?= url('/legal/politica-privacidad') ?>">política de privacidad</a> y los términos de uso.</p>
+      <p class="auth-note">Al registrarte aceptas nuestra <a href="<?= url('/legal/politica-privacidad') ?>">política de privacidad</a> y los <a href="<?= url('/legal/terminos-y-condiciones') ?>">términos y condiciones</a>.</p>
     </div>
   </div>
 </div>

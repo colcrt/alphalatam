@@ -10,8 +10,8 @@ ob_start();
 
     <div class="legal-body">
       <header class="page-head">
-        <span class="kicker">Institucional</span>
-        <h1>Políticas legales</h1>
+        <span class="kicker">Legal</span>
+        <h1>Términos y condiciones</h1>
         <p class="page-deck">Términos de uso, propiedad intelectual y responsabilidad.</p>
       </header>
 
@@ -39,10 +39,10 @@ ob_start();
 $content = ob_get_clean();
 
 \App\Core\View::renderLayout('public', $content, [
-    'pageTitle' => 'Políticas legales — AlphaLatam',
+    'pageTitle' => 'Términos y condiciones — AlphaLatam',
     'metaDescription' => 'Términos de uso, propiedad intelectual y responsabilidad de AlphaLatam.',
-    'canonical' => url('/legal/politicas-legales'),
+    'canonical' => url('/legal/terminos-y-condiciones'),
     'breadcrumbs' => [
-        ['nombre' => 'Políticas legales', 'url' => ''],
+        ['nombre' => 'Términos y condiciones', 'url' => ''],
     ],
 ]);

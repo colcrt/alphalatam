@@ -549,12 +549,13 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
 
 /* ---------- Footer ---------- */
 .footer{background:var(--navy);color:#F5F7FA;border-top:3px solid var(--accent);padding:54px 0 26px}
-.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr .9fr;gap:40px}
+.foot-grid{display:grid;grid-template-columns:1.7fr .9fr 1.1fr 1.1fr;gap:40px}
 .foot-brand .logo{color:#fff;font-size:28px}
 .foot-brand p{
   font-family:var(--serif);font-size:16px;line-height:1.5;color:rgba(255,255,255,.72);
   max-width:30ch;margin:14px 0 0;
 }
+.foot-brand .social-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .foot-col h4{
   font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(255,255,255,.5);margin:0 0 14px;
@@ -567,7 +568,7 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
   margin-top:42px;padding-top:18px;
   font-size:12px;color:rgba(255,255,255,.55);
 }
-.foot-col.redes .social-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+.foot-col.is-plain{padding-top:31px}
 .social-links a{
   display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;
   border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.82);
@@ -631,8 +632,7 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
   .ed-top{column-gap:30px}
   .newsletter-in{grid-template-columns:1fr;gap:22px}
   .news-form{justify-self:start}
-  .foot-grid{grid-template-columns:1.5fr 1fr 1fr;gap:32px}
-  .foot-col.redes{grid-column:1/-1}
+  .foot-grid{grid-template-columns:1.5fr .8fr 1fr 1fr;gap:28px}
 }
 
 @media (max-width:980px){
@@ -755,6 +755,7 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
   .mread-thumb{width:88px}
   .mostread-list h3{font-size:15.5px}
   .foot-grid{grid-template-columns:1fr}
+  .foot-col.is-plain{padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
   .sec-head{flex-wrap:wrap;gap:8px 16px}
   .ph-tag{display:none}
   .follow .hide-sm{display:none}
@@ -1122,6 +1123,7 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
 /* ---------- Legales ---------- */
 .legal-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;align-items:start}
 .legal-nav{position:sticky;top:108px}
+.legal-nav .nav-group + .nav-group{margin-top:24px}
 .legal-nav h2{font-family:var(--display);font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--navy);margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--rule-strong)}
 .legal-nav a{display:block;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-2)}
 .legal-nav a:hover{color:var(--accent)}

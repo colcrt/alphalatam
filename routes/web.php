@@ -55,9 +55,13 @@ $router->post('/denuncias', [new DenunciaController(), 'store'])->name('denuncia
 $router->get('/legal/quienes-somos', function () {
     \App\Core\View::render('public.paginas.quienes-somos');
 })->name('legal.quienes-somos');
-$router->get('/legal/politicas-legales', function () {
+$router->get('/legal/terminos-y-condiciones', function () {
     \App\Core\View::render('public.paginas.politicas-legales');
-})->name('legal.politicas-legales');
+})->name('legal.terminos-y-condiciones');
+$router->get('/legal/politicas-legales', function () {
+    header('Location: ' . url('/legal/terminos-y-condiciones'), true, 301);
+    exit;
+});
 $router->get('/legal/politica-editorial', function () {
     \App\Core\View::render('public.paginas.politica-editorial');
 })->name('legal.politica-editorial');
@@ -67,6 +71,9 @@ $router->get('/legal/transparencia', function () {
 $router->get('/legal/politica-privacidad', function () {
     \App\Core\View::render('public.paginas.politica-privacidad');
 })->name('legal.politica-privacidad');
+$router->get('/legal/politica-cookies', function () {
+    \App\Core\View::render('public.paginas.politica-cookies');
+})->name('legal.politica-cookies');
 
 // --- Auth routes ---
 $router->get('/login', [new LoginController(), 'show'])->name('login');

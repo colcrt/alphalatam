@@ -72,7 +72,7 @@ $gtmId = $_ENV['GTM_ID'] ?? 'G-T98ZBVXF57';
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= asset('assets/css/public.css') ?>?v=20261213">
+<link rel="stylesheet" href="<?= asset('assets/css/public.css') ?>?v=20261214">
 
 <?php require __DIR__ . '/../partials/seo-meta.php'; ?>
 </head>
