@@ -23,6 +23,14 @@ $lectura = tiempo_lectura((string) ($post->contenido ?? '')) . ' min de lectura'
 $tituloCodificado = rawurlencode((string) $post->titulo);
 $urlCodificada = rawurlencode($enlaceAbsoluto);
 
+// Quill deja párrafos vacíos (<p><br></p>) al pulsar Enter dos veces: se
+// eliminan para que no dupliquen la separación entre párrafos.
+$contenidoHtml = (string) ($post->contenido ?? '');
+do {
+    $contenidoPrevio = $contenidoHtml;
+    $contenidoHtml = preg_replace('~<(p|div)\b[^>]*>(?:\s|&nbsp;|<br\s*/?>)*</\1>~iu', '', $contenidoHtml) ?? $contenidoHtml;
+} while ($contenidoHtml !== $contenidoPrevio);
+
 ob_start();
 ?>
 
@@ -66,7 +74,7 @@ ob_start();
       <?php endif; ?>
 
       <div class="post-content" itemprop="articleBody">
-        <?= $post->contenido ?>
+        <?= $contenidoHtml ?>
       </div>
 
       <?php if (!empty($post->fuentes)): ?>
@@ -130,9 +138,7 @@ ob_start();
         <p class="form-note" data-form-note>Sin spam. Baja cuando quieras.</p>
       </div>
 
-      <?php if (!empty($publicidad)): ?>
-        <?php \App\Core\View::partial('public.ad-slot', ['publicidad' => $publicidad]); ?>
-      <?php endif; ?>
+      <?php \App\Core\View::partial('public.ad-slot', ['publicidad' => $publicidad ?? null]); ?>
     </aside>
   </div>
 </article>

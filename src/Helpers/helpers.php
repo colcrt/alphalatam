@@ -226,6 +226,7 @@ function media_publica(array|object $post, string $ratio = '3/2', string $medida
     $embedHtml = $obtener('card_embed_html');
 
     if ($embedHtml !== '' && es_embed_video_tarjeta($embedHtml)) {
+        $embedHtml = preg_replace('/<iframe\b(?![^>]*\bloading=)/i', '<iframe loading="lazy"', $embedHtml, 1) ?? $embedHtml;
         return '<div class="media-embed">' . $embedHtml . '</div>';
     }
 

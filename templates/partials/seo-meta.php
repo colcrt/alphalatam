@@ -31,7 +31,7 @@ $_seo_preload_img = $preloadImage ?? '';
 <link rel="canonical" href="<?= esc($_seo_canonical) ?>">
 <?php endif; ?>
 
-// Open Graph
+<!-- Open Graph -->
 <meta property="og:type" content="<?= esc($ogType ?? 'website') ?>">
 <meta property="og:title" content="<?= esc($_seo_title) ?>">
 <?php if ($_seo_description): ?>

@@ -412,9 +412,9 @@ class QueryBuilder
             } elseif ($operator === 'IS_NOT_NULL') {
                 $parts[] = "{$col} IS NOT NULL";
             } elseif (str_starts_with($operator, 'IN(')) {
-                $parts[] = "{$col} IN " . substr($operator, 3);
+                $parts[] = "{$col} IN " . substr($operator, 2);
             } elseif (str_starts_with($operator, 'NOT_IN(')) {
-                $parts[] = "{$col} NOT IN " . substr($operator, 7);
+                $parts[] = "{$col} NOT IN " . substr($operator, 6);
             } elseif ($operator === 'BETWEEN') {
                 $parts[] = "{$col} BETWEEN ? AND ?";
             } else {
