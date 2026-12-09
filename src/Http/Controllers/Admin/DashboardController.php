@@ -84,6 +84,7 @@ class DashboardController
                 'ticker_url' => (string) ($configService->obtener('ticker_url', '') ?? ''),
                 'redes' => (array) ($configService->obtener('redes_sociales', []) ?? []),
                 'mercados' => (array) ($configService->obtener('mercados_indicadores', []) ?? []),
+                'contacto_email' => (string) ($configService->obtener('contacto_email', 'info@alphalatam.click') ?? ''),
             ];
         }
 
@@ -211,6 +212,12 @@ class DashboardController
         $configService->guardar('portada_publicidad_html', trim((string) ($_POST['portada_publicidad_html'] ?? '')), 'portada');
         $configService->guardar('ticker_texto', trim((string) ($_POST['ticker_texto'] ?? '')), 'portada');
         $configService->guardar('ticker_url', trim((string) ($_POST['ticker_url'] ?? '')), 'portada');
+
+        $contactoEmail = trim((string) ($_POST['contacto_email'] ?? ''));
+        if ($contactoEmail === '' || filter_var($contactoEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $contactoEmail = 'info@alphalatam.click';
+        }
+        $configService->guardar('contacto_email', $contactoEmail, 'general');
 
         $redes = [];
         foreach (['x', 'facebook', 'instagram', 'youtube', 'tiktok'] as $clave) {

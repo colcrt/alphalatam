@@ -77,6 +77,7 @@ ob_start();
 
       <h2>Confidencialidad</h2>
       <p>Tu correo es opcional y solo se usa para comunicarnos contigo. No se publica ni se comparte con terceros. No almacenamos tu dirección IP.</p>
+      <p>Si prefieres escribir directamente, hazlo a <a href="mailto:<?= esc(contacto_email()) ?>"><?= esc(contacto_email()) ?></a>.</p>
       <p class="legal-note">La decisión de investigar o publicar corresponde exclusivamente a nuestro equipo editorial.</p>
     </aside>
   </div>

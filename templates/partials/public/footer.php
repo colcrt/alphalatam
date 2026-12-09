@@ -1,6 +1,8 @@
 <?php
 /** @var array $menu */
 /** @var array $redes */
+
+$contacto = contacto_email();
 ?>
 <footer class="footer">
   <div class="wrap">
@@ -8,6 +10,7 @@
       <div class="foot-brand">
         <a class="logo" href="<?= url('/') ?>">AlphaLatam</a>
         <p>Información veraz, análisis independiente y seguimiento a casos de corrupción. Datos y hechos para la ciudadanía.</p>
+        <p class="foot-contacto">Escríbenos: <a href="mailto:<?= esc($contacto) ?>"><?= esc($contacto) ?></a></p>
       </div>
 
       <nav class="foot-col" aria-label="Secciones">

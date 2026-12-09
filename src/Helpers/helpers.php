@@ -212,6 +212,33 @@ function iniciales_autor(?string $nombre): string
 }
 
 /**
+ * Correo público de contacto. Se define en el panel (clave `contacto_email`);
+ * si no hay valor válido se usa info@alphalatam.click.
+ */
+function contacto_email(): string
+{
+    static $email = null;
+    if ($email !== null) {
+        return $email;
+    }
+
+    $valor = '';
+    try {
+        $valor = (string) (\App\Core\App::make(\App\Services\ConfiguracionService::class)
+            ->obtener('contacto_email', '') ?? '');
+    } catch (\Throwable $e) {
+        $valor = '';
+    }
+
+    $valor = trim($valor);
+    $email = $valor !== '' && filter_var($valor, FILTER_VALIDATE_EMAIL) !== false
+        ? $valor
+        : 'info@alphalatam.click';
+
+    return $email;
+}
+
+/**
  * Media pública con respaldo editorial: si el post no tiene imagen,
  * video, GIF o embed, devuelve el bloque gris con proporción y medidas.
  */

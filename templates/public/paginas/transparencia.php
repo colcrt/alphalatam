@@ -35,7 +35,7 @@ ob_start();
         <p>Utilizamos bases de datos públicas, solicitudes de acceso a la información, entrevistas en profundidad y análisis documental. Nuestros métodos están disponibles para consulta.</p>
 
         <h2>Contacto</h2>
-        <p>Para consultas sobre nuestra operación y transparencia, puede contactarnos a través de los medios disponibles en nuestro sitio.</p>
+        <p>Para consultas sobre nuestra operación y transparencia, puede escribirnos a <a href="mailto:<?= esc(contacto_email()) ?>"><?= esc(contacto_email()) ?></a>.</p>
       </div>
     </div>
   </div>

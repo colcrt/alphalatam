@@ -280,6 +280,7 @@ ob_start();
                         $tickerTexto = (string) ($config['ticker_texto'] ?? '');
                         $tickerUrl = (string) ($config['ticker_url'] ?? '');
                         $redesConfig = is_array($config['redes'] ?? null) ? $config['redes'] : [];
+                        $contactoEmail = trim((string) ($config['contacto_email'] ?? '')) ?: 'info@alphalatam.click';
                         $mercadosTexto = '';
                         if (!empty($config['mercados']) && is_array($config['mercados'])) {
                             $lineasMercado = [];
@@ -398,6 +399,14 @@ ob_start();
                                                    class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
                                                    placeholder="https://... (vacío: última publicación)">
                                         </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="contacto_email" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Correo de contacto</label>
+                                        <input type="email" id="contacto_email" name="contacto_email" value="<?= esc($contactoEmail) ?>" maxlength="255"
+                                               class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                               placeholder="info@alphalatam.click">
+                                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Se muestra en el pie, en las páginas legales y en Denuncias.</p>
                                     </div>
 
                                     <div>

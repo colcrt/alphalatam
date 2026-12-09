@@ -29,7 +29,7 @@ ob_start();
         <p>Este sitio puede contener enlaces a sitios web de terceros. No nos hacemos responsables del contenido o prácticas de privacidad de dichos sitios.</p>
 
         <h2>Contacto</h2>
-        <p>Para consultas legales, puede contactarnos a través de los medios disponibles en nuestro sitio.</p>
+        <p>Para consultas legales, puede escribirnos a <a href="mailto:<?= esc(contacto_email()) ?>"><?= esc(contacto_email()) ?></a>.</p>
       </div>
     </div>
   </div>

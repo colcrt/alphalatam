@@ -33,6 +33,9 @@ ob_start();
           <li><strong>Transparencia:</strong> operamos con total apertura sobre nuestros métodos y fuentes.</li>
           <li><strong>Compromiso social:</strong> nuestro trabajo está al servicio de la ciudadanía.</li>
         </ul>
+
+        <h2>Contacto</h2>
+        <p>Para prensa, colaboraciones o consultas institucionales, puede escribirnos a <a href="mailto:<?= esc(contacto_email()) ?>"><?= esc(contacto_email()) ?></a>.</p>
       </div>
     </div>
   </div>

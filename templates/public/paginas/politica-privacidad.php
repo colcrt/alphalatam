@@ -53,7 +53,7 @@ ob_start();
         <p>Nos reservamos el derecho de actualizar esta política de privacidad. Los cambios serán publicados en esta página con la fecha de última actualización.</p>
 
         <h2>Contacto</h2>
-        <p>Para consultas sobre esta política de privacidad o sobre el tratamiento de sus datos personales, puede contactarnos a través de los medios disponibles en nuestro sitio.</p>
+        <p>Para consultas sobre esta política de privacidad o sobre el tratamiento de sus datos personales, puede escribirnos a <a href="mailto:<?= esc(contacto_email()) ?>"><?= esc(contacto_email()) ?></a>.</p>
       </div>
     </div>
   </div>
