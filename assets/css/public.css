@@ -17,6 +17,9 @@
   --accent-ink:#1A4459;
   --sand:#E8EEF5;
   --sand-ink:#222B38;
+  --cta:#E3AC45;
+  --cta-hover:#F2C15E;
+  --cta-ink:#101C46;
   --display:'Archivo','Helvetica Neue',Arial,sans-serif;
   --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
@@ -111,10 +114,12 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
 }
 .bar-link:hover{color:#fff}
 .bar-cta{
-  flex:none;padding:7px 11px;background:var(--sand);color:var(--navy);
+  flex:none;padding:7px 11px;background:var(--cta);color:var(--cta-ink);
   font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;
+  border-radius:7px;
 }
-.bar-cta:hover{background:var(--paper);color:var(--navy)}
+.bar-cta:hover{background:var(--cta-hover);color:var(--cta-ink)}
+.bar-cta:focus-visible{outline-color:var(--paper)}
 .topbar .menu-btn{
   width:30px;height:30px;flex:none;display:grid;place-items:center;
   background:transparent;border:1px solid rgba(255,255,255,.22);color:#F5F7FA;cursor:pointer;
