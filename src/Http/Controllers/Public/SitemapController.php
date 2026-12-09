@@ -6,69 +6,131 @@ namespace App\Http\Controllers\Public;
 
 use App\Database\Connection;
 
+/**
+ * Sitemap XML generado desde la base de datos.
+ *
+ * Se sirve tanto en /sitemap como en /sitemap.xml. Solo incluye URLs que
+ * existen en este sitio (portada, blog, categorías, artículos publicados,
+ * denuncias y páginas legales); nunca rutas de módulos que no están activos,
+ * para que Search Console no reciba 404 desde el sitemap.
+ */
 class SitemapController
 {
     public function index(): void
     {
-        ini_set('default_mimetype', 'application/xml');
+        if (ob_get_level() > 0) {
+            ob_clean();
+        }
+
+        header('Content-Type: application/xml; charset=utf-8');
+
         try {
-            $baseUrl = rtrim($_ENV['APP_URL'] ?? 'http://localhost', '/');
+            $baseUrl = $this->baseUrl();
+            $hoy = date('Y-m-d');
 
-            $xml = new \SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>');
+            $xml = new \SimpleXMLElement(
+                '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>'
+            );
 
-            // Home page
-            $url = $xml->addChild('url');
-            $url->addChild('loc', $baseUrl . '/');
-            $url->addChild('lastmod', date('Y-m-d'));
-            $url->addChild('changefreq', 'daily');
-            $url->addChild('priority', '1.0');
+            $this->agregar($xml, $baseUrl . '/', $hoy, 'daily', '1.0');
+            $this->agregar($xml, $baseUrl . '/blog', $hoy, 'daily', '0.9');
 
-            $modules = [
-                'blog' => ['table' => 'blog_posts', 'route' => 'blog/post', 'priority' => '0.8', 'freq' => 'weekly'],
-                'personas' => ['table' => 'personas', 'route' => 'personas', 'priority' => '0.6', 'freq' => 'monthly'],
-                'casos' => ['table' => 'casos', 'route' => 'casos', 'priority' => '0.6', 'freq' => 'monthly'],
-                'instituciones' => ['table' => 'instituciones', 'route' => 'instituciones', 'priority' => '0.6', 'freq' => 'monthly'],
-                'partidos' => ['table' => 'partidos_politicos', 'route' => 'partidos', 'priority' => '0.6', 'freq' => 'monthly'],
-                'empresas' => ['table' => 'empresas', 'route' => 'empresas', 'priority' => '0.6', 'freq' => 'monthly'],
-                'sentencias' => ['table' => 'sentencias', 'route' => 'sentencias', 'priority' => '0.6', 'freq' => 'monthly'],
-                'noticias' => ['table' => 'noticias', 'route' => 'noticias', 'priority' => '0.7', 'freq' => 'weekly'],
-            ];
+            // Categorías del blog.
+            try {
+                $categorias = Connection::table('blog_categorias')
+                    ->select('slug')
+                    ->orderBy('nombre')
+                    ->get();
 
-            foreach ($modules as $module) {
-                try {
-                    $items = Connection::table($module['table'])
-                        ->where('status', 'publicado')
-                        ->whereNull('deleted_at')
-                        ->select('slug', 'updated_at')
-                        ->orderByDesc('updated_at')
-                        ->get();
-
-                    foreach ($items as $item) {
-                        $lastmod = $item->updated_at ? date('Y-m-d', strtotime($item->updated_at)) : date('Y-m-d');
-                        $url = $xml->addChild('url');
-                        $loc = $url->addChild('loc');
-                        $loc[0] = $baseUrl . '/' . $module['route'] . '/' . $item->slug;
-                        $url->addChild('lastmod', $lastmod);
-                        $url->addChild('changefreq', $module['freq']);
-                        $url->addChild('priority', $module['priority']);
+                foreach ($categorias as $categoria) {
+                    $slug = trim((string) ($categoria->slug ?? ''));
+                    if ($slug === '') {
+                        continue;
                     }
-                } catch (\Throwable $e) {
-                    continue;
+                    $this->agregar($xml, $baseUrl . '/categoria/' . rawurlencode($slug), $hoy, 'weekly', '0.6');
                 }
+            } catch (\Throwable $e) {
+                // Sin categorías: el sitemap sigue siendo válido.
             }
 
-            $xml->asXML(BASE_PATH . '/sitemap.xml');
+            // Artículos publicados (no borradores ni programados a futuro).
+            try {
+                $posts = Connection::table('blog_posts')
+                    ->where('status', 'publicado')
+                    ->whereNull('deleted_at')
+                    ->where('published_at', '<=', date('Y-m-d H:i:s'))
+                    ->select('slug', 'updated_at')
+                    ->orderByDesc('updated_at')
+                    ->get();
 
-            ob_clean();
+                foreach ($posts as $post) {
+                    $slug = trim((string) ($post->slug ?? ''));
+                    if ($slug === '') {
+                        continue;
+                    }
+                    $lastmod = !empty($post->updated_at)
+                        ? date('Y-m-d', strtotime((string) $post->updated_at))
+                        : $hoy;
+                    $this->agregar(
+                        $xml,
+                        $baseUrl . '/blog/post/' . rawurlencode($slug),
+                        $lastmod,
+                        'monthly',
+                        '0.8'
+                    );
+                }
+            } catch (\Throwable $e) {
+                // Sin artículos: el sitemap sigue siendo válido.
+            }
+
+            $this->agregar($xml, $baseUrl . '/denuncias', $hoy, 'monthly', '0.5');
+            $this->agregar($xml, $baseUrl . '/legal/quienes-somos', $hoy, 'yearly', '0.4');
+            $this->agregar($xml, $baseUrl . '/legal/politica-editorial', $hoy, 'yearly', '0.4');
+            $this->agregar($xml, $baseUrl . '/legal/politicas-legales', $hoy, 'yearly', '0.3');
+            $this->agregar($xml, $baseUrl . '/legal/transparencia', $hoy, 'yearly', '0.3');
+            $this->agregar($xml, $baseUrl . '/legal/politica-privacidad', $hoy, 'yearly', '0.3');
+
             http_response_code(200);
-            header('Content-Type: application/xml; charset=utf-8');
-            header('X-Robots-Tag: noindex');
             echo $xml->asXML();
         } catch (\Throwable $e) {
-            ob_clean();
-            http_response_code(200);
-            header('Content-Type: application/xml; charset=utf-8');
-            echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>';
+            http_response_code(500);
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+                . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>';
         }
+    }
+
+    private function agregar(\SimpleXMLElement $xml, string $loc, string $lastmod, string $freq, string $priority): void
+    {
+        $url = $xml->addChild('url');
+        $url->addChild('loc', $loc);
+        $url->addChild('lastmod', $lastmod);
+        $url->addChild('changefreq', $freq);
+        $url->addChild('priority', $priority);
+    }
+
+    /**
+     * Dominio público del sitemap. Usa APP_URL cuando está bien definido y,
+     * si no, el host real de la petición (que es lo que ve Google).
+     */
+    private function baseUrl(): string
+    {
+        $configurada = rtrim(trim((string) ($_ENV['APP_URL'] ?? '')), '/');
+
+        if ($configurada !== ''
+            && filter_var($configurada, FILTER_VALIDATE_URL) !== false
+            && stripos($configurada, 'localhost') === false
+        ) {
+            return preg_replace('#^https?://www\.#i', 'https://', $configurada) ?? $configurada;
+        }
+
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'alphalatam.click');
+        $host = preg_replace('/[^A-Za-z0-9\.\-:]/', '', $host) ?: 'alphalatam.click';
+        $host = preg_replace('/^www\./i', '', $host) ?: 'alphalatam.click';
+
+        $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+            || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+            || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
+
+        return ($https ? 'https' : 'http') . '://' . $host;
     }
 }

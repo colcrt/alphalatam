@@ -29,6 +29,7 @@ $router = App::make(Router::class);
 
 // --- SEO routes ---
 $router->get('/sitemap', [new SitemapController(), 'index'])->name('sitemap');
+$router->get('/sitemap.xml', [new SitemapController(), 'index'])->name('sitemap.xml');
 
 // --- Public routes ---
 $router->get('/', [new HomeController(), 'index'])->name('home');

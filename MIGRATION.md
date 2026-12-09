@@ -66,7 +66,7 @@ RECAPTCHA_SECRET_KEY=<valor viejo>
 
 Subir el contenido de `alphalatam-deploy.zip` a `public_html` (o subcarpeta del dominio):
 
-- `index.php`, `.htaccess`, `assets/`, `bootstrap/`, `config/`, `migrations/`, `routes/`, `scripts/`, `src/`, `templates/`, `storage/`, `uploads/`, `robots.txt`, `sitemap.xml` si existe.
+- `index.php`, `.htaccess`, `assets/`, `bootstrap/`, `config/`, `migrations/`, `routes/`, `scripts/`, `src/`, `templates/`, `storage/`, `uploads/`, `robots.txt`. El sitemap se genera solo en `/sitemap.xml` (no subir uno estático).
 - Crear/restaurar `.env`.
 - Restaurar la carpeta `uploads/` del backup viejo.
 
@@ -99,7 +99,7 @@ SHOW TABLES;
 - Apuntar el dominio a los nameservers del hosting nuevo, o cambiar el registro **A** a la IP nueva.
 - Esperar propagación (puede tardar horas).
 - Activar SSL y forzar HTTPS (el `.htaccess` ya redirige).
-- Actualizar `APP_URL` y `robots.txt`/`sitemap.xml` si cambia el dominio.
+- Actualizar `APP_URL` y `robots.txt` si cambia el dominio (el sitemap toma el dominio de `APP_URL` o del host de la petición).
 
 ## 7. Cron (backups)
 
@@ -157,7 +157,7 @@ LiteSpeed tenía `AllowOverride None` y devolvía el 404 de LiteSpeed en rutas l
 
 Durante el bloqueo de `.htaccess` se usó un arnés temporal protegido por token (`_route_test.php`) que fija `REQUEST_URI` y ejecuta `index.php`, más dos scripts de diagnóstico (`_db_tool.php`, `_img_test.php`). Con ellos se confirmó que la aplicación funciona completa:
 
-- Rutas públicas: `/` (200), `/blog` (200), `/buscar` (200), `/denuncias` (200), `/login` (200), `/forgot-password` (200), `/legal/*` (200), `/sitemap` (`application/xml`, 200).
+- Rutas públicas: `/` (200), `/blog` (200), `/buscar` (200), `/denuncias` (200), `/login` (200), `/forgot-password` (200), `/legal/*` (200), `/sitemap` y `/sitemap.xml` (`application/xml`, 200).
 - Artículo real `/blog/post/<slug>`: 200 con título, `<h1>` y contenido correctos.
 - Ruta inexistente: 404 con la plantilla propia del sitio.
 - `/admin/dashboard` sin sesión: 302 a `/login` (middleware correcto).
