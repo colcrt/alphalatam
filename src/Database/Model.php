@@ -70,6 +70,22 @@ class Model
         }
     }
 
+    /**
+     * Convierte los atributos booleanos a 0/1 antes de escribir en la base.
+     * PDO envía `false` como cadena vacía y MySQL estricto la rechaza en
+     * columnas integer (por ejemplo `blog_posts.destacado`).
+     */
+    private function attributesForStorage(array $data): array
+    {
+        foreach ($this->casts as $key => $type) {
+            if ($type === 'boolean' && array_key_exists($key, $data)) {
+                $data[$key] = !empty($data[$key]) ? 1 : 0;
+            }
+        }
+
+        return $data;
+    }
+
     public function save(): bool
     {
         if ($this->timestamps) {
@@ -82,6 +98,7 @@ class Model
 
         if ($this->exists) {
             $data = array_filter($this->attributes, fn($k) => $k !== $this->primaryKey, ARRAY_FILTER_USE_KEY);
+            $data = $this->attributesForStorage($data);
             $this->fireEvent('updating');
             Connection::table($this->table)
                 ->where($this->primaryKey, $this->attributes[$this->primaryKey] ?? 0)
@@ -89,7 +106,7 @@ class Model
             $this->fireEvent('updated');
         } else {
             $this->fireEvent('creating');
-            $id = Connection::table($this->table)->insert($this->attributes);
+            $id = Connection::table($this->table)->insert($this->attributesForStorage($this->attributes));
             $this->attributes[$this->primaryKey] = $id;
             $this->exists = true;
             $this->fireEvent('created');
