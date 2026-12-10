@@ -70,11 +70,11 @@ ob_start();
   <div class="article-layout">
     <div class="article-main">
       <?php if (!empty($post->card_embed_html) && !es_embed_video_tarjeta((string) $post->card_embed_html)): ?>
-        <div class="article-embed-top"><?= $post->card_embed_html ?></div>
+        <div class="article-embed-top"><?= embed_protegido((string) $post->card_embed_html) ?></div>
       <?php endif; ?>
 
       <div class="post-content" itemprop="articleBody">
-        <?= $contenidoHtml ?>
+        <?= embed_protegido($contenidoHtml) ?>
       </div>
 
       <?php if (!empty($post->fuentes)): ?>

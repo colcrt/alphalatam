@@ -243,6 +243,123 @@ function contacto_email(): string
 }
 
 /**
+ * Estado del consentimiento de cookies guardado en la cookie `al_consent`.
+ * Formato: v1.m{0|1}.a{0|1}.t{unix}. Sin cookie válida no hay autorización.
+ *
+ * @return array{existe:bool,medicion:bool,publicidad:bool,fecha:int}
+ */
+function consentimiento_cookies(): array
+{
+    $raw = (string) ($_COOKIE['al_consent'] ?? '');
+
+    if (preg_match('/^v1\.m([01])\.a([01])\.t(\d{1,12})$/', $raw, $m)) {
+        return [
+            'existe' => true,
+            'medicion' => $m[1] === '1',
+            'publicidad' => $m[2] === '1',
+            'fecha' => (int) $m[3],
+        ];
+    }
+
+    return ['existe' => false, 'medicion' => false, 'publicidad' => false, 'fecha' => 0];
+}
+
+/**
+ * Nombre legible del proveedor de un embed a partir de su URL.
+ */
+function proveedor_embed(string $url): string
+{
+    $host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?: ''));
+    $proveedores = [
+        'youtube.com' => 'YouTube',
+        'youtube-nocookie.com' => 'YouTube',
+        'youtu.be' => 'YouTube',
+        'vimeo.com' => 'Vimeo',
+        'spotify.com' => 'Spotify',
+        'soundcloud.com' => 'SoundCloud',
+        'twitter.com' => 'X',
+        'x.com' => 'X',
+        'tiktok.com' => 'TikTok',
+        'instagram.com' => 'Instagram',
+        'facebook.com' => 'Facebook',
+        'reddit.com' => 'Reddit',
+        'twitch.tv' => 'Twitch',
+        'giphy.com' => 'Giphy',
+        'dailymotion.com' => 'Dailymotion',
+        'codepen.io' => 'CodePen',
+    ];
+
+    foreach ($proveedores as $dominio => $nombre) {
+        if ($host === $dominio || str_ends_with($host, '.' . $dominio)) {
+            return $nombre;
+        }
+    }
+
+    return 'el sitio externo';
+}
+
+/**
+ * Sustituye cada iframe externo por una puerta que solo lo carga tras un clic.
+ * Así la página no contacta al proveedor antes de la decisión del lector.
+ */
+function embed_protegido(string $html): string
+{
+    if ($html === '' || stripos($html, '<iframe') === false) {
+        return $html;
+    }
+
+    $resultado = preg_replace_callback(
+        '/<iframe\b[^>]*>(?:\s*<\/iframe>)?/i',
+        static function (array $coincidencia): string {
+            $etiqueta = $coincidencia[0];
+
+            if (!preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/iu', $etiqueta, $src)) {
+                return $etiqueta;
+            }
+
+            $url = html_entity_decode($src[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?: ''));
+            $hostActual = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            $hostActual = preg_replace('/:\d+$/', '', $hostActual) ?? $hostActual;
+
+            if ($host === '' || $host === $hostActual) {
+                return $etiqueta;
+            }
+
+            $proveedor = proveedor_embed($url);
+
+            return '<div class="embed-gate" data-embed-gate>'
+                . '<span class="embed-gate-kicker">Contenido externo</span>'
+                . '<p class="embed-gate-title">' . esc($proveedor) . '</p>'
+                . '<p class="embed-gate-text">Al cargarlo, ' . esc($proveedor) . ' puede usar cookies y recibir datos de tu navegador.</p>'
+                . '<button type="button" class="embed-gate-btn" data-embed-load="' . esc(rawurlencode($etiqueta)) . '">Cargar contenido</button>'
+                . '</div>';
+        },
+        $html
+    );
+
+    return $resultado ?? $html;
+}
+
+/**
+ * Placeholder sin botón para tarjetas enlazadas: evita cargar el iframe
+ * dentro de un enlace y remite al artículo, donde está la puerta de carga.
+ */
+function embed_placeholder(string $html): string
+{
+    if ($html === '' || stripos($html, '<iframe') === false) {
+        return $html;
+    }
+
+    preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/iu', $html, $src);
+    $url = isset($src[2]) ? html_entity_decode($src[2], ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+    $proveedor = $url !== '' ? proveedor_embed($url) : 'Contenido externo';
+
+    return '<span class="embed-ph"><span class="embed-ph-kicker">Contenido externo</span>'
+        . '<span class="embed-ph-title">' . esc($proveedor) . '</span></span>';
+}
+
+/**
  * Media pública con respaldo editorial: si el post no tiene imagen,
  * video, GIF o embed, devuelve el bloque gris con proporción y medidas.
  */
@@ -257,8 +374,11 @@ function media_publica(array|object $post, string $ratio = '3/2', string $medida
     $embedHtml = $obtener('card_embed_html');
 
     if ($embedHtml !== '' && es_embed_video_tarjeta($embedHtml)) {
-        $embedHtml = preg_replace('/<iframe\b(?![^>]*\bloading=)/i', '<iframe loading="lazy"', $embedHtml, 1) ?? $embedHtml;
-        return '<div class="media-embed">' . $embedHtml . '</div>';
+        if ($contexto === 'articulo') {
+            return '<div class="media-embed">' . embed_protegido($embedHtml) . '</div>';
+        }
+
+        return '<div class="media-embed">' . embed_placeholder($embedHtml) . '</div>';
     }
 
     if ($mediaPath !== '' && $mediaTipo === 'video') {
@@ -312,7 +432,7 @@ function render_card_media(array|object $post, string $contenedorClases = '', st
         if (!str_contains($clasesContenedor, 'overflow')) {
             $clasesContenedor .= ' overflow-hidden';
         }
-        return '<div class="media-card ' . esc($clasesContenedor) . '">' . $embedHtml . '</div>';
+        return '<div class="media-card ' . esc($clasesContenedor) . '">' . embed_placeholder($embedHtml) . '</div>';
     }
 
     if ($mediaPath !== '' && $mediaTipo === 'video') {

@@ -44,6 +44,7 @@
         <a href="<?= url('/legal/terminos-y-condiciones') ?>">Términos y condiciones</a>
         <a href="<?= url('/legal/politica-privacidad') ?>">Política de privacidad</a>
         <a href="<?= url('/legal/politica-cookies') ?>">Política de cookies</a>
+        <button type="button" class="link-button" data-cookie-settings>Configurar cookies</button>
       </nav>
     </div>
 

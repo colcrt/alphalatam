@@ -57,6 +57,7 @@ if (preg_match('#^/categoria/([^/]+)#', $rutaPublica, $coincidencia)) {
 
 $adsenseClient = $_ENV['ADSENSE_CLIENT'] ?? 'ca-pub-2634424902791842';
 $gtmId = $_ENV['GTM_ID'] ?? 'G-T98ZBVXF57';
+$consentimientoCookies = consentimiento_cookies();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -72,7 +73,7 @@ $gtmId = $_ENV['GTM_ID'] ?? 'G-T98ZBVXF57';
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= asset('assets/css/public.css') ?>?v=20261215">
+<link rel="stylesheet" href="<?= asset('assets/css/public.css') ?>?v=20261216">
 
 <?php require __DIR__ . '/../partials/seo-meta.php'; ?>
 </head>
@@ -108,13 +109,15 @@ $gtmId = $_ENV['GTM_ID'] ?? 'G-T98ZBVXF57';
 
 <?php require __DIR__ . '/../partials/public/footer.php'; ?>
 
-<script src="<?= asset('assets/js/public.js') ?>?v=20261207" defer></script>
+<?php \App\Core\View::partial('public.cookie-consent', ['gtmId' => $gtmId, 'adsenseClient' => $adsenseClient]); ?>
 
-<?php if ($adsenseClient): ?>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= esc($adsenseClient) ?>" crossorigin="anonymous"></script>
+<script src="<?= asset('assets/js/public.js') ?>?v=20261216" defer></script>
+
+<?php if ($adsenseClient && !empty($consentimientoCookies['publicidad'])): ?>
+<script data-consent-script="adsense" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= esc($adsenseClient) ?>" crossorigin="anonymous"></script>
 <?php endif; ?>
-<?php if ($gtmId): ?>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?= esc($gtmId) ?>"></script>
+<?php if ($gtmId && !empty($consentimientoCookies['medicion'])): ?>
+<script data-consent-script="ga4" async src="https://www.googletagmanager.com/gtag/js?id=<?= esc($gtmId) ?>"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}

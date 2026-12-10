@@ -298,18 +298,123 @@
     document.body.appendChild(s);
   }
 
-  if (document.querySelector('.twitter-tweet, .embed-twitter, [data-tweet-id]')) {
-    cargarScript('twitter-wjs', 'https://platform.twitter.com/widgets.js');
+  /* ------------------------------------------------------------
+     Contenido externo: se carga solo tras un clic
+     ------------------------------------------------------------ */
+  var PROVEEDORES = [
+    ['youtube.com', 'YouTube'], ['youtu.be', 'YouTube'], ['youtube-nocookie.com', 'YouTube'],
+    ['vimeo.com', 'Vimeo'], ['spotify.com', 'Spotify'], ['soundcloud.com', 'SoundCloud'],
+    ['twitter.com', 'X'], ['x.com', 'X'], ['tiktok.com', 'TikTok'],
+    ['instagram.com', 'Instagram'], ['facebook.com', 'Facebook'], ['reddit.com', 'Reddit'],
+    ['twitch.tv', 'Twitch'], ['giphy.com', 'Giphy'], ['dailymotion.com', 'Dailymotion'],
+    ['codepen.io', 'CodePen']
+  ];
+
+  function nombreProveedor(host) {
+    var h = String(host || '').toLowerCase();
+    for (var i = 0; i < PROVEEDORES.length; i++) {
+      var dominio = PROVEEDORES[i][0];
+      if (h === dominio || h.slice(-dominio.length - 1) === '.' + dominio) {
+        return PROVEEDORES[i][1];
+      }
+    }
+    return 'el sitio externo';
   }
-  if (document.querySelector('.tiktok-embed, .embed-tiktok')) {
-    cargarScript('tiktok-embed-js', 'https://www.tiktok.com/embed.js');
+
+  function crearPuerta(nombre, alCargar) {
+    var puerta = document.createElement('div');
+    puerta.className = 'embed-gate';
+
+    var kicker = document.createElement('span');
+    kicker.className = 'embed-gate-kicker';
+    kicker.textContent = 'Contenido externo';
+
+    var titulo = document.createElement('p');
+    titulo.className = 'embed-gate-title';
+    titulo.textContent = nombre;
+
+    var texto = document.createElement('p');
+    texto.className = 'embed-gate-text';
+    texto.textContent = 'Al cargarlo, ' + nombre + ' puede usar cookies y recibir datos de tu navegador.';
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'embed-gate-btn';
+    boton.textContent = 'Cargar contenido';
+    boton.addEventListener('click', function () { alCargar(puerta); });
+
+    puerta.appendChild(kicker);
+    puerta.appendChild(titulo);
+    puerta.appendChild(texto);
+    puerta.appendChild(boton);
+    return puerta;
   }
-  if (document.querySelector('.instagram-media, .embed-instagram') && !window.instgrm) {
-    cargarScript('instagram-embed-js', 'https://www.instagram.com/embed.js');
+
+  function puertaIframe(iframe) {
+    var src = iframe.getAttribute('src') || '';
+    var url;
+    try { url = new URL(src, window.location.href); } catch (e) { return; }
+    if (url.origin === window.location.origin) return;
+
+    var html = iframe.outerHTML;
+    var puerta = crearPuerta(nombreProveedor(url.hostname), function (contenedor) {
+      var holder = document.createElement('div');
+      holder.innerHTML = html;
+      if (holder.firstElementChild) contenedor.replaceWith(holder.firstElementChild);
+    });
+    iframe.replaceWith(puerta);
   }
-  if (document.querySelector('.reddit-embed, .embed-reddit')) {
-    cargarScript('reddit-embed-js', 'https://www.redditstatic.com/comment-embed.js');
+
+  var EMBEDS_CON_SCRIPT = [
+    { selector: '.twitter-tweet, .embed-twitter', nombre: 'X', id: 'twitter-wjs', src: 'https://platform.twitter.com/widgets.js', despues: function () { if (window.twttr && window.twttr.widgets) window.twttr.widgets.load(); } },
+    { selector: '.tiktok-embed, .embed-tiktok', nombre: 'TikTok', id: 'tiktok-embed-js', src: 'https://www.tiktok.com/embed.js' },
+    { selector: '.instagram-media, .embed-instagram', nombre: 'Instagram', id: 'instagram-embed-js', src: 'https://www.instagram.com/embed.js', despues: function () { if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); } },
+    { selector: '.reddit-embed, .embed-reddit', nombre: 'Reddit', id: 'reddit-embed-js', src: 'https://www.redditstatic.com/comment-embed.js' }
+  ];
+
+  function puertaScriptEmbeds(scope) {
+    EMBEDS_CON_SCRIPT.forEach(function (def) {
+      Array.prototype.forEach.call(scope.querySelectorAll(def.selector), function (el) {
+        if (!el.isConnected || el.closest('.embed-gate')) return;
+        var html = el.outerHTML;
+        var puerta = crearPuerta(def.nombre, function (contenedor) {
+          var holder = document.createElement('div');
+          holder.innerHTML = html;
+          if (!holder.firstElementChild) return;
+          contenedor.replaceWith(holder.firstElementChild);
+          cargarScript(def.id, def.src);
+          if (def.despues) window.setTimeout(def.despues, 900);
+        });
+        el.replaceWith(puerta);
+      });
+    });
   }
+
+  function protegerEmbeds(scope) {
+    if (!scope || !scope.querySelectorAll) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('iframe[src]'), puertaIframe);
+    puertaScriptEmbeds(scope);
+  }
+
+  protegerEmbeds(document);
+
+  document.addEventListener('click', function (evento) {
+    var objetivo = evento.target;
+    if (!objetivo || !objetivo.closest) return;
+    var boton = objetivo.closest('[data-embed-load]');
+    if (!boton) return;
+
+    evento.preventDefault();
+    var puerta = boton.closest('[data-embed-gate]');
+    if (!puerta) return;
+
+    try {
+      var html = decodeURIComponent(boton.getAttribute('data-embed-load') || '');
+      var holder = document.createElement('div');
+      holder.innerHTML = html;
+      if (holder.firstElementChild) puerta.replaceWith(holder.firstElementChild);
+    } catch (e) { /* deja la puerta visible */ }
+  });
 
   /* ------------------------------------------------------------
      Copiar enlace del artículo
@@ -347,6 +452,147 @@
       }
     });
   });
+
+  /* ------------------------------------------------------------
+     Consentimiento de cookies
+     ------------------------------------------------------------ */
+  var consentRoot = document.querySelector('[data-cookie-root]');
+
+  if (consentRoot) {
+    var CONSENT_COOKIE = 'al_consent';
+    var CONSENT_MAX_AGE = 60 * 60 * 24 * 365;
+    var gaId = consentRoot.getAttribute('data-ga-id') || '';
+    var adsenseClient = consentRoot.getAttribute('data-adsense-client') || '';
+    var banner = consentRoot.querySelector('[data-cookie-banner]');
+    var modal = consentRoot.querySelector('[data-cookie-modal]');
+    var chkMedicion = consentRoot.querySelector('[data-cookie-cat="medicion"]');
+    var chkPublicidad = consentRoot.querySelector('[data-cookie-cat="publicidad"]');
+
+    function leerConsentimiento() {
+      var match = document.cookie.match(/(?:^|;\s*)al_consent=([^;]+)/);
+      if (!match) return null;
+      var valor = decodeURIComponent(match[1]);
+      var partes = /^v1\.m([01])\.a([01])\.t\d+$/.exec(valor);
+      if (!partes) return null;
+      return { medicion: partes[1] === '1', publicidad: partes[2] === '1' };
+    }
+
+    function guardarConsentimiento(medicion, publicidad) {
+      var valor = 'v1.m' + (medicion ? '1' : '0') + '.a' + (publicidad ? '1' : '0') + '.t' + Math.floor(Date.now() / 1000);
+      var cookie = CONSENT_COOKIE + '=' + valor + '; Path=/; Max-Age=' + CONSENT_MAX_AGE + '; SameSite=Lax';
+      if (window.location.protocol === 'https:') cookie += '; Secure';
+      document.cookie = cookie;
+    }
+
+    function cargarAnalitica() {
+      if (!gaId || document.querySelector('script[data-consent-script="ga4"]')) return;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+      s.setAttribute('data-consent-script', 'ga4');
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', gaId);
+    }
+
+    function cargarPublicidad() {
+      if (!adsenseClient || document.querySelector('script[data-consent-script="adsense"]')) return;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(adsenseClient);
+      s.setAttribute('data-consent-script', 'adsense');
+      document.head.appendChild(s);
+    }
+
+    function aplicarConsentimiento(estado) {
+      if (estado.medicion) cargarAnalitica();
+      if (estado.publicidad) cargarPublicidad();
+    }
+
+    function mostrarBanner() {
+      if (banner) banner.hidden = false;
+    }
+
+    function abrirPanel() {
+      if (!modal) return;
+      var actual = leerConsentimiento();
+      if (chkMedicion) chkMedicion.checked = !!(actual && actual.medicion);
+      if (chkPublicidad) chkPublicidad.checked = !!(actual && actual.publicidad);
+      modal.hidden = false;
+      document.body.classList.add('cookie-modal-open');
+      var primero = modal.querySelector('input:not([disabled])');
+      if (primero) primero.focus();
+    }
+
+    function cerrarPanel() {
+      if (!modal) return;
+      modal.hidden = true;
+      document.body.classList.remove('cookie-modal-open');
+    }
+
+    function decidir(medicion, publicidad) {
+      var anterior = leerConsentimiento();
+      guardarConsentimiento(medicion, publicidad);
+      if (banner) banner.hidden = true;
+      cerrarPanel();
+
+      if (anterior && ((anterior.medicion && !medicion) || (anterior.publicidad && !publicidad))) {
+        window.location.reload();
+        return;
+      }
+
+      aplicarConsentimiento({ medicion: medicion, publicidad: publicidad });
+    }
+
+    var inicial = leerConsentimiento();
+    if (inicial) {
+      aplicarConsentimiento(inicial);
+    } else {
+      mostrarBanner();
+    }
+
+    document.addEventListener('click', function (evento) {
+      var objetivo = evento.target;
+      if (!objetivo || !objetivo.closest) return;
+
+      if (objetivo.closest('[data-cookie-accept]')) {
+        evento.preventDefault();
+        decidir(true, true);
+        return;
+      }
+
+      if (objetivo.closest('[data-cookie-reject]')) {
+        evento.preventDefault();
+        decidir(false, false);
+        return;
+      }
+
+      if (objetivo.closest('[data-cookie-configure], [data-cookie-settings]')) {
+        evento.preventDefault();
+        if (banner) banner.hidden = true;
+        abrirPanel();
+        return;
+      }
+
+      if (objetivo.closest('[data-cookie-save]')) {
+        evento.preventDefault();
+        decidir(!!(chkMedicion && chkMedicion.checked), !!(chkPublicidad && chkPublicidad.checked));
+        return;
+      }
+
+      if (objetivo.closest('[data-cookie-close]')) {
+        evento.preventDefault();
+        cerrarPanel();
+      }
+    });
+
+    document.addEventListener('keydown', function (evento) {
+      if (evento.key === 'Escape' && modal && !modal.hidden) cerrarPanel();
+    });
+  }
 
   /* ------------------------------------------------------------
      Fecha de portada y año del footer (respaldo si no vienen del servidor)
