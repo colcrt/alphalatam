@@ -58,24 +58,34 @@ ob_start();
                 </div>
 
                 <!-- Filters -->
-                <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 mb-4 shadow-sm">
-                    <div class="flex flex-col sm:flex-row flex-wrap gap-3">
-                        <div class="flex-1 min-w-0">
-                            <input type="text" placeholder="Buscar..." v-model="search"
-                                   class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 mb-4 shadow-sm min-w-0">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                            <div class="flex-1 min-w-0">
+                                <input type="text" placeholder="Buscar..." v-model="search"
+                                       class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                            </div>
+                            <div class="text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap sm:ml-auto">{{ pagination.total }} registro(s)</div>
                         </div>
-                        <div v-if="config && config.filters.includes('status')" class="sm:w-48">
-                            <select v-model="statusFilter" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                                <option v-for="s in statusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
-                            </select>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div v-if="config && config.filters.includes('status')" class="min-w-0">
+                                <select v-model="statusFilter" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                                    <option v-for="s in statusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
+                                </select>
+                            </div>
+                            <div v-if="extraFilterLabel" class="min-w-0">
+                                <select v-model="extraFilter" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                                    <option value="">{{ extraFilterLabel }}: Todos</option>
+                                    <option v-for="o in extraFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                                </select>
+                            </div>
+                            <div v-if="config && config.filters.includes('categoria_id')" class="min-w-0">
+                                <select v-model="categoriaFilter" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                                    <option value="">Todas las categorías</option>
+                                    <option v-for="o in categoriaOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                                </select>
+                            </div>
                         </div>
-                        <div v-if="extraFilterLabel" class="sm:w-48">
-                            <select v-model="extraFilter" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                                <option value="">{{ extraFilterLabel }}: Todos</option>
-                                <option v-for="o in extraFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-                            </select>
-                        </div>
-                        <div class="text-sm text-slate-500 dark:text-slate-400 self-center">{{ pagination.total }} registro(s)</div>
                     </div>
                 </div>
 

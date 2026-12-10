@@ -36,6 +36,7 @@ const app = createApp({
         const pagination = reactive({ current_page: 1, last_page: 1, total: 0, per_page: 20 });
         const search = ref('');
         const statusFilter = ref('');
+        const categoriaFilter = ref('');
         const editingId = ref(null);
         const formData = reactive({});
         const errors = reactive({});
@@ -90,7 +91,7 @@ const app = createApp({
                     { key: 'meta_description', label: 'Meta Description', type: 'textarea', tab: 'seo' },
                     { key: 'fuentes', label: 'Fuentes', type: 'textarea', tab: 'fuentes' },
                 ],
-                filters: ['status', 'tipo'],
+                filters: ['status', 'tipo', 'categoria_id'],
                 hasPublish: true
             },
             categoria: {
@@ -203,6 +204,7 @@ const app = createApp({
             params.set('per_page', pagination.per_page);
             if (search.value) params.set('busqueda', search.value);
             if (statusFilter.value) params.set('status', statusFilter.value);
+            if (categoriaFilter.value) params.set('categoria', categoriaFilter.value);
             const ek = extraFilterKey.value;
             if (ek && extraFilter.value) params.set(ek, extraFilter.value);
             return params;
@@ -702,6 +704,7 @@ const app = createApp({
             searchTimeout = setTimeout(() => fetchItems(1), 300);
         });
         watch(statusFilter, () => fetchItems(1));
+        watch(categoriaFilter, () => fetchItems(1));
         watch(extraFilter, () => fetchItems(1));
 
         watch(view, (newView) => {
@@ -740,7 +743,7 @@ const app = createApp({
         });
 
         return {
-            module, loading, view, items, pagination, search, statusFilter,
+            module, loading, view, items, pagination, search, statusFilter, categoriaFilter, categoriaOptions,
             editingId, formData, errors, tab, saving, message,
             deleteTarget, deleteSaving, imagenPreview, mediaPreview, mediaPreviewTipo, hasFileFields,
             embedModalOpen, embedUrl, embedLoading, embedPreview, embedError, embedProvider,
