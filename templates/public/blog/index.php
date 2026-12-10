@@ -39,6 +39,12 @@ $baseListado = $categoria
     ? url('/categoria/' . $categoria->slug)
     : ($urlsTipo[$tipoActual ?? ''] ?? url('/blog'));
 
+// La página 2 en adelante tiene contenido propio: se canonicaliza a sí misma
+// para que no se consolide con la página 1.
+$canonicalListado = $pagina > 1
+    ? $baseListado . '?page=' . $pagina
+    : $baseListado;
+
 $h1 = $categoria ? (string) $categoria->nombre : ($tipos[$tipoActual ?? ''] ?? 'Todas');
 if (!$categoria && $tipoActual === null) {
     $h1 = 'Todas las publicaciones';
@@ -148,5 +154,5 @@ $content = ob_get_clean();
 \App\Core\View::renderLayout('public', $content, [
     'pageTitle' => $pageTitle ?? 'Publicaciones — AlphaLatam',
     'metaDescription' => $deck,
-    'canonical' => $baseListado,
+    'canonical' => $canonicalListado,
 ]);
