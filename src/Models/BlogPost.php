@@ -86,10 +86,9 @@ class BlogPost extends Model
     public static function tiposDisponibles(): array
     {
         return [
-            'noticia' => 'Noticia',
-            'opinion' => 'Artículo de Opinión',
+            'noticia' => 'Noticias',
+            'opinion' => 'Editorial',
             'investigacion' => 'Investigación',
-            'redes_sociales' => 'Redes Sociales',
         ];
     }
 }

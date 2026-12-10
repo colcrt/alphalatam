@@ -74,11 +74,10 @@ const app = createApp({
                     { key: 'imagen_destacada', label: 'Imagen destacada (card)', type: 'file', tab: 'general', accept: 'image/jpeg,image/png,image/gif,image/webp' },
                     { key: 'media_destacada', label: 'Animación / video en tarjeta (opcional)', type: 'file', tab: 'general', accept: 'image/gif,video/mp4,video/webm', hint: 'GIF animado, MP4 (H.264) o WebM que se reproduce en la tarjeta del artículo. Casos excepcionales. Máximo 8MB.' },
                     { key: 'card_embed_url', label: 'Embed en tarjeta (URL Instagram/Twitter...)', type: 'text', tab: 'general', hint: 'Si se define, la tarjeta reproduce el embed (Instagram, Twitter, YouTube, etc.) en lugar de la imagen/media. Se resuelve al guardar.' },
-                    { key: 'tipo', label: 'Tipo', type: 'select', options: [
-                        { value: 'noticia', label: 'Noticia' },
-                        { value: 'opinion', label: 'Artículo de Opinión' },
-                        { value: 'investigacion', label: 'Investigación' },
-                        { value: 'redes_sociales', label: 'Redes Sociales' }
+                    { key: 'tipo', label: 'Sección', type: 'select', options: [
+                        { value: 'noticia', label: 'Noticias' },
+                        { value: 'opinion', label: 'Editorial' },
+                        { value: 'investigacion', label: 'Investigación' }
                     ], required: true, tab: 'general' },
                     { key: 'categoria_id', label: 'Categoría', type: 'select', options: [], tab: 'general' },
                     { key: 'status', label: 'Estado', type: 'select', options: [
@@ -153,16 +152,15 @@ const app = createApp({
 
         const blogTipoOptions = [
             { value: '', label: 'Todos' },
-            { value: 'noticia', label: 'Noticia' },
-            { value: 'opinion', label: 'Opinión' },
-            { value: 'investigacion', label: 'Investigación' },
-            { value: 'redes_sociales', label: 'Redes Sociales' }
+            { value: 'noticia', label: 'Noticias' },
+            { value: 'opinion', label: 'Editorial' },
+            { value: 'investigacion', label: 'Investigación' }
         ];
 
         const extraFilter = ref('');
         const extraFilterLabel = computed(() => {
             if (!config.value) return '';
-            const map = { tipo: 'Tipo' };
+            const map = { tipo: 'Sección' };
             const filters = config.value.filters || [];
             for (const f of filters) {
                 if (f !== 'status' && map[f]) return map[f];
@@ -452,10 +450,11 @@ const app = createApp({
 
         function tipoLabel(tipo) {
             const map = {
-                noticia: 'Noticia',
-                opinion: 'Opinión',
+                noticia: 'Noticias',
+                opinion: 'Editorial',
                 investigacion: 'Investigación',
-                redes_sociales: 'Redes Sociales'
+                // Solo lectura: publicaciones antiguas aún sin reclasificar.
+                redes_sociales: 'Redes sociales'
             };
             return map[tipo] || tipo;
         }

@@ -64,7 +64,7 @@ header('Content-Type: text/html; charset=utf-8');
 <script defer src="<?= asset('assets/vendor/js/vue.global.prod.js') ?>?v=20260807" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js';"></script>
 
 <!-- App JS -->
-<script defer src="<?= asset('assets/js/admin/app.js') ?>?v=20260807"></script>
+<script defer src="<?= asset('assets/js/admin/app.js') ?>?v=20261210"></script>
 
 <!-- Lucide re-init + Sidebar toggle + Dark mode toggle -->
 <script>
