@@ -142,6 +142,11 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
 .edition-date{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .edition-sub{font-size:11.5px;color:var(--muted)}
 .brand{text-align:center;justify-self:center}
+.brand-line{display:inline-flex;align-items:flex-start;justify-content:center;gap:10px}
+.brand-star{
+  width:clamp(15px,1.6vw,21px);height:auto;flex:none;
+  margin-top:.22em;color:var(--cta);
+}
 .logo{
   display:inline-block;
   color:var(--navy);
@@ -665,6 +670,7 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
   .edition-sub{font-size:11px}
   .brand{justify-self:center}
   .logo{font-size:34px}
+  .brand-star{width:14px;margin-top:.16em}
   .brand-tag{display:none}
   .markets{
     justify-self:stretch;width:100%;justify-content:space-between;gap:20px;

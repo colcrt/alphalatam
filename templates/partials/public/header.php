@@ -10,6 +10,10 @@ $mercados = $masthead['mercados'] ?? [];
 $ticker = $masthead['ticker'] ?? null;
 $slugActivo = $activeNav['slug'] ?? '';
 $tipoActivo = $activeNav['tipo'] ?? null;
+
+// Ornamento de temporada: visible del 8 de diciembre al 6 de enero.
+$diaTemporada = (int) date('md');
+$temporadaNavidad = $diaTemporada >= 1208 || $diaTemporada <= 106;
 ?>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
@@ -68,7 +72,14 @@ $tipoActivo = $activeNav['tipo'] ?? null;
     <span class="edition-sub">Edición Digital</span>
   </div>
   <div class="brand">
-    <a class="logo" href="<?= url('/') ?>" aria-label="AlphaLatam, inicio">AlphaLatam</a>
+    <span class="brand-line">
+      <a class="logo" href="<?= url('/') ?>" aria-label="AlphaLatam, inicio">AlphaLatam</a>
+      <?php if ($temporadaNavidad): ?>
+      <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 2.4c.7 5.4 4.2 8.9 9.6 9.6-5.4.7-8.9 4.2-9.6 9.6-.7-5.4-4.2-8.9-9.6-9.6 5.4-.7 8.9-4.2 9.6-9.6Z" fill="currentColor"/>
+      </svg>
+      <?php endif; ?>
+    </span>
     <span class="brand-tag">Periodismo de investigación</span>
   </div>
   <div class="markets" aria-label="Clima e indicadores de mercado">
