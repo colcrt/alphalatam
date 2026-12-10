@@ -820,6 +820,7 @@ a:hover > .media img,.media:hover img{transform:scale(1.03)}
 }
 .filterbar a:hover{color:var(--accent)}
 .filterbar a.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.filter-sep{flex:none;align-self:center;width:1px;height:16px;background:var(--rule)}
 
 /* ---------- Grid de listado ---------- */
 .listing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}

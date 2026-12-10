@@ -150,7 +150,7 @@ function es_embed_video_tarjeta(string $embedHtml): bool
 function tipo_label(?string $tipo): string
 {
     return match ($tipo) {
-        'opinion' => 'Opinión',
+        'opinion' => 'Editorial',
         'investigacion' => 'Investigación',
         'redes_sociales' => 'Redes sociales',
         'noticia' => 'Noticia',

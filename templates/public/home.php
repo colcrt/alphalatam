@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Portada — Edición Alpha.
- * Espera: $destacados, $ultimas, $masLeidas, $editorial, $redes,
+ * Espera: $destacados, $ultimas, $masLeidas, $editorial, $redes, $redesUrl,
  *         $investigacion, $interes, $encuesta, $reto, $publicidad.
  */
 
@@ -104,7 +104,7 @@ ob_start();
       <h2 id="ultimas-title">Últimas noticias</h2>
       <div class="sub">Actualidad política, económica y social de la región</div>
     </div>
-    <a class="more" href="<?= url('/blog') ?>">Ver todas →</a>
+    <a class="more" href="<?= url('/blog/noticia') ?>">Ver todas →</a>
   </div>
 
   <div class="latest-top">
@@ -206,6 +206,31 @@ ob_start();
 </section>
 <?php endif; ?>
 
+<?php if ($redes !== []): ?>
+<section class="wrap social" id="redes" aria-labelledby="redes-title">
+  <div class="sec-head">
+    <div>
+      <h2 id="redes-title">Redes sociales</h2>
+      <div class="sub">Lo que publicamos y lo que circula, con contexto</div>
+    </div>
+    <a class="more" href="<?= esc($redesUrl) ?>">Ver todas →</a>
+  </div>
+
+  <div class="social-grid">
+    <?php foreach ($redes as $post): ?>
+    <article class="soc">
+      <a href="<?= esc($articuloUrl($post)) ?>" aria-hidden="true" tabindex="-1">
+        <?= media_box($post, '1:1', '1080 × 1080') ?>
+      </a>
+      <span class="soc-tag"><?= esc($kicker($post)) ?></span>
+      <h3><a class="tlink" href="<?= esc($articuloUrl($post)) ?>"><?= esc($post->titulo) ?></a></h3>
+      <p class="meta"><?= esc($fecha($post)) ?></p>
+    </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 <?php if ($edPrincipal): ?>
 <section class="editorial" id="editorial" aria-labelledby="editorial-title">
   <div class="wrap">
@@ -302,31 +327,6 @@ ob_start();
       <?php endif; ?>
     </div>
     <?php endif; ?>
-  </div>
-</section>
-<?php endif; ?>
-
-<?php if ($redes !== []): ?>
-<section class="wrap social" id="redes" aria-labelledby="redes-title">
-  <div class="sec-head">
-    <div>
-      <h2 id="redes-title">Redes sociales</h2>
-      <div class="sub">Lo que publicamos y lo que circula, con contexto</div>
-    </div>
-    <a class="more" href="<?= url('/blog?tipo=redes_sociales') ?>">Ver todas →</a>
-  </div>
-
-  <div class="social-grid">
-    <?php foreach ($redes as $post): ?>
-    <article class="soc">
-      <a href="<?= esc($articuloUrl($post)) ?>" aria-hidden="true" tabindex="-1">
-        <?= media_box($post, '1:1', '1080 × 1080') ?>
-      </a>
-      <span class="soc-tag"><?= esc($kicker($post)) ?></span>
-      <h3><a class="tlink" href="<?= esc($articuloUrl($post)) ?>"><?= esc($post->titulo) ?></a></h3>
-      <p class="meta"><?= esc($fecha($post)) ?></p>
-    </article>
-    <?php endforeach; ?>
   </div>
 </section>
 <?php endif; ?>

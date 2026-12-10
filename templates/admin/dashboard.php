@@ -73,7 +73,7 @@ ob_start();
                 <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Opinión</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Editorial</p>
                             <p class="text-2xl font-extrabold text-slate-900 dark:text-white"><?= number_format($stats['total_opinion'] ?? 0) ?></p>
                         </div>
                         <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400"><i data-lucide="message-square" class="w-5 h-5"></i></div>
@@ -171,7 +171,7 @@ ob_start();
                 <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Opinión</p>
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Editorial</p>
                             <p class="text-2xl font-extrabold text-slate-900 dark:text-white"><?= number_format($stats['mis_opinion'] ?? 0) ?></p>
                         </div>
                         <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400"><i data-lucide="message-square" class="w-5 h-5"></i></div>

@@ -29,6 +29,14 @@ class BlogController
 
         if ($tipo !== null) {
             $query = $query->where('blog_posts.tipo', $tipo);
+
+            // Redes sociales tiene su propia sección: no se mezcla en Noticias.
+            if ($tipo === 'noticia') {
+                $query = $query->whereRaw(
+                    '(blog_categorias.slug IS NULL OR blog_categorias.slug <> ?)',
+                    [PortadaService::CATEGORIA_REDES]
+                );
+            }
         }
 
         $paginator = $query
@@ -41,6 +49,7 @@ class BlogController
             'tipoActual' => $tipo,
             'categoria' => null,
             'menu' => (new NavegacionService())->categorias(),
+            'categorias' => (new NavegacionService())->categorias(),
             'pageTitle' => $this->tituloListado($tipo, null),
         ]);
     }
@@ -75,6 +84,7 @@ class BlogController
             'tipoActual' => null,
             'categoria' => $categoria,
             'menu' => (new NavegacionService())->categorias(),
+            'categorias' => (new NavegacionService())->categorias(),
             'pageTitle' => (string) $categoria->nombre . ' — AlphaLatam',
         ]);
     }
@@ -158,9 +168,9 @@ class BlogController
         }
 
         $mapa = [
-            'noticia' => 'Últimas noticias',
-            'opinion' => 'Opinión y análisis',
-            'investigacion' => 'Investigaciones',
+            'noticia' => 'Noticias',
+            'opinion' => 'Editorial',
+            'investigacion' => 'Investigación',
             'redes_sociales' => 'Redes sociales',
         ];
 

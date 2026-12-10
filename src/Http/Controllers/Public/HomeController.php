@@ -19,6 +19,7 @@ class HomeController
             'masLeidas' => $datos['masLeidas'],
             'editorial' => $datos['editorial'],
             'redes' => $datos['redes'],
+            'redesUrl' => $datos['redesUrl'],
             'investigacion' => $datos['investigacion'],
             'interes' => $datos['interes'],
             'encuesta' => $datos['encuesta'],

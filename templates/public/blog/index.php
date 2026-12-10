@@ -9,10 +9,11 @@ declare(strict_types=1);
 $tipos = [
     '' => 'Todas',
     'noticia' => 'Noticias',
-    'opinion' => 'Opinión',
+    'opinion' => 'Editorial',
     'investigacion' => 'Investigación',
-    'redes_sociales' => 'Redes sociales',
 ];
+
+$categorias = $categorias ?? [];
 
 $kicker = static function (object $post): string {
     if (!empty($post->categoria_nombre)) {
@@ -40,7 +41,9 @@ $deck = $categoria && !empty($categoria->descripcion)
     ? (string) $categoria->descripcion
     : 'Todas las publicaciones de AlphaLatam, ordenadas de la más reciente a la más antigua.';
 
-if ($tipoActual === 'investigacion') {
+if ($tipoActual === 'noticia') {
+    $deck = 'Actualidad política, económica y social de la región.';
+} elseif ($tipoActual === 'investigacion') {
     $deck = 'Expedientes, datos y documentos. Investigaciones abiertas para leer con tiempo.';
 } elseif ($tipoActual === 'opinion') {
     $deck = 'Análisis y opinión firmados. Textos que se leen como opinión, no como noticia.';
@@ -64,17 +67,23 @@ ob_start();
     <p class="page-deck"><?= esc($deck) ?></p>
     <p class="page-meta meta"><?= (int) ($paginator['total'] ?? 0) ?> <?= (int) ($paginator['total'] ?? 0) === 1 ? 'publicación' : 'publicaciones' ?></p>
 
-    <?php if (!$categoria): ?>
-    <nav class="filterbar" aria-label="Filtrar por tipo">
+    <nav class="filterbar" aria-label="Filtrar por sección y categoría">
       <?php foreach ($tipos as $clave => $etiqueta): ?>
         <?php
-          $activo = $clave === '' ? $tipoActual === null : $tipoActual === $clave;
+          $activo = $clave === '' ? ($tipoActual === null && !$categoria) : $tipoActual === $clave;
           $destino = $clave === '' ? url('/blog') : url('/blog/' . $clave);
         ?>
         <a href="<?= esc($destino) ?>" class="<?= $activo ? 'is-active' : '' ?>"<?= $activo ? ' aria-current="page"' : '' ?>><?= esc($etiqueta) ?></a>
       <?php endforeach; ?>
+
+      <?php if ($categorias !== []): ?>
+        <span class="filter-sep" aria-hidden="true"></span>
+        <?php foreach ($categorias as $cat): ?>
+          <?php $activaCat = $categoria !== null && $categoria->slug === $cat['slug']; ?>
+          <a href="<?= esc($cat['url']) ?>" class="<?= $activaCat ? 'is-active' : '' ?>"<?= $activaCat ? ' aria-current="page"' : '' ?>><?= esc($cat['nombre']) ?></a>
+        <?php endforeach; ?>
+      <?php endif; ?>
     </nav>
-    <?php endif; ?>
   </header>
 
   <?php if ($posts === []): ?>

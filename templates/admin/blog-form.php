@@ -80,15 +80,18 @@ ob_start();
 
                             <div class="space-y-4">
                                 <div>
-                                    <label for="tipo" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Tipo <span class="text-red-500">*</span></label>
+                                    <label for="tipo" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Sección <span class="text-red-500">*</span></label>
                                     <select id="tipo" name="tipo" required class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
                                         <option value="">Seleccionar...</option>
                                         <?php $current = $post->tipo ?? old('tipo'); ?>
-                                        <option value="noticia" <?= $current === 'noticia' ? 'selected' : '' ?>>Noticia</option>
-                                        <option value="opinion" <?= $current === 'opinion' ? 'selected' : '' ?>>Artículo de Opinión</option>
+                                        <option value="noticia" <?= $current === 'noticia' ? 'selected' : '' ?>>Noticias</option>
+                                        <option value="opinion" <?= $current === 'opinion' ? 'selected' : '' ?>>Editorial</option>
                                         <option value="investigacion" <?= $current === 'investigacion' ? 'selected' : '' ?>>Investigación</option>
-                                        <option value="redes_sociales" <?= $current === 'redes_sociales' ? 'selected' : '' ?>>Redes Sociales</option>
+                                        <?php if ($current === 'redes_sociales'): ?>
+                                        <option value="redes_sociales" selected>Redes sociales (tipo antiguo)</option>
+                                        <?php endif; ?>
                                     </select>
+                                    <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Para redes sociales elige Noticias y asígnale la categoría «Redes sociales».</p>
                                 </div>
                                 <div>
                                     <label for="categoria_id" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Categoría</label>

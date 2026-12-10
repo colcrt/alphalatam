@@ -17,12 +17,15 @@ class PortadaService
 {
     private const PUBLICADO = 'publicado';
 
+    /** Categoría que distingue las publicaciones de redes sociales. */
+    public const CATEGORIA_REDES = 'redes-sociales';
+
     public function datos(): array
     {
         $destacados = $this->destacados();
         $idsDestacados = array_map(static fn(object $p): int => (int) $p->id, $destacados);
 
-        $ultimas = $this->ultimas(11, $idsDestacados);
+        $ultimas = $this->noticias(11, $idsDestacados);
         $idsUltimas = array_merge($idsDestacados, array_map(static fn(object $p): int => (int) $p->id, $ultimas));
 
         return [
@@ -30,7 +33,8 @@ class PortadaService
             'ultimas' => $ultimas,
             'masLeidas' => $this->masLeidas(5),
             'editorial' => $this->porTipo('opinion', 12),
-            'redes' => $this->porTipo('redes_sociales', 6),
+            'redes' => $this->redes(6),
+            'redesUrl' => $this->redesUrl(),
             'investigacion' => $this->porTipo('investigacion', 6),
             'interes' => $this->interes(3, $idsUltimas),
             'encuesta' => $this->encuesta(),
@@ -79,6 +83,69 @@ class PortadaService
         } catch (\Throwable $e) {
             return [];
         }
+    }
+
+    /**
+     * Pilar Noticias: solo tipo `noticia` y sin la categoría de redes sociales,
+     * que tiene su propio bloque en la portada.
+     */
+    public function noticias(int $limite, array $excluir = []): array
+    {
+        try {
+            $query = $this->base()
+                ->where('blog_posts.tipo', 'noticia')
+                ->whereRaw('(blog_categorias.slug IS NULL OR blog_categorias.slug <> ?)', [self::CATEGORIA_REDES]);
+
+            if ($excluir !== []) {
+                $query = $query->whereNotIn('blog_posts.id', $excluir);
+            }
+
+            return $query
+                ->orderByDesc('blog_posts.published_at')
+                ->orderByDesc('blog_posts.id')
+                ->limit($limite)
+                ->get();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Bloque de redes sociales: por categoría (nuevo criterio) y, mientras
+     * queden publicaciones antiguas, también por el tipo `redes_sociales`.
+     */
+    public function redes(int $limite): array
+    {
+        try {
+            return $this->base()
+                ->whereRaw(
+                    '(blog_categorias.slug = ? OR blog_posts.tipo = ?)',
+                    [self::CATEGORIA_REDES, 'redes_sociales']
+                )
+                ->orderByDesc('blog_posts.published_at')
+                ->orderByDesc('blog_posts.id')
+                ->limit($limite)
+                ->get();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    public function redesUrl(): string
+    {
+        try {
+            $categoria = Connection::table('blog_categorias')
+                ->where('slug', self::CATEGORIA_REDES)
+                ->first();
+
+            if ($categoria) {
+                return url('/categoria/' . $categoria->slug);
+            }
+        } catch (\Throwable $e) {
+            // Sin categoría todavía: se usa el filtro por tipo como respaldo.
+        }
+
+        return url('/blog?tipo=redes_sociales');
     }
 
     /**
