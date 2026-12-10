@@ -26,9 +26,9 @@
 
       <nav class="foot-col" aria-label="Secciones">
         <h4>Secciones</h4>
-        <a href="<?= url('/blog/noticia') ?>">Noticias</a>
-        <a href="<?= url('/blog?tipo=opinion') ?>">Editorial</a>
-        <a href="<?= url('/blog?tipo=investigacion') ?>">Investigación</a>
+        <a href="<?= url('/noticias') ?>">Noticias</a>
+        <a href="<?= url('/editorial') ?>">Editorial</a>
+        <a href="<?= url('/investigacion') ?>">Investigación</a>
       </nav>
 
       <nav class="foot-col is-plain" aria-label="Institucional">

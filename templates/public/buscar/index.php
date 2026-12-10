@@ -40,7 +40,7 @@ ob_start();
       <p>Busca por tema, nombre o palabra clave. También puedes recorrer el archivo completo por secciones.</p>
       <div class="empty-links">
         <a class="btn-ghost" href="<?= url('/blog') ?>">Ver todas las publicaciones</a>
-        <a class="btn-ghost" href="<?= url('/blog/investigacion') ?>">Investigaciones</a>
+        <a class="btn-ghost" href="<?= url('/investigacion') ?>">Investigaciones</a>
       </div>
     </div>
   <?php elseif ($resultados === []): ?>

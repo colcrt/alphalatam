@@ -104,7 +104,7 @@ ob_start();
       <h2 id="ultimas-title">Últimas noticias</h2>
       <div class="sub">Actualidad política, económica y social de la región</div>
     </div>
-    <a class="more" href="<?= url('/blog/noticia') ?>">Ver todas →</a>
+    <a class="more" href="<?= url('/noticias') ?>">Ver todas →</a>
   </div>
 
   <div class="latest-top">
@@ -239,7 +239,7 @@ ob_start();
         <h2 id="editorial-title">Selección editorial</h2>
         <div class="sub">Análisis y opinión · textos firmados, leídos como opinión y no como noticia</div>
       </div>
-      <a class="more" href="<?= url('/blog?tipo=opinion') ?>">Ver toda la selección →</a>
+      <a class="more" href="<?= url('/editorial') ?>">Ver toda la selección →</a>
     </div>
 
     <div class="ed-top">
@@ -339,7 +339,7 @@ ob_start();
         <h2 id="inv-title">Artículos de investigación</h2>
         <div class="sub">Expedientes, datos y documentos · el bloque de fondo de la edición</div>
       </div>
-      <a class="more" href="<?= url('/blog?tipo=investigacion') ?>">Ver todas las investigaciones →</a>
+      <a class="more" href="<?= url('/investigacion') ?>">Ver todas las investigaciones →</a>
     </div>
 
     <div class="inv-grid">

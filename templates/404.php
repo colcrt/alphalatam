@@ -26,8 +26,8 @@ ob_start();
   </form>
 
   <div class="error-links">
-    <a href="<?= url('/blog/investigacion') ?>">Investigaciones</a>
-    <a href="<?= url('/blog/opinion') ?>">Opinión</a>
+    <a href="<?= url('/investigacion') ?>">Investigación</a>
+    <a href="<?= url('/editorial') ?>">Editorial</a>
     <a href="<?= url('/denuncias') ?>">Denuncias</a>
     <a href="<?= url('/legal/quienes-somos') ?>">Quiénes somos</a>
   </div>

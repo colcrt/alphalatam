@@ -160,9 +160,13 @@ function tipo_label(?string $tipo): string
 
 function tipo_url(?string $tipo): string
 {
-    return in_array($tipo, ['noticia', 'opinion', 'investigacion', 'redes_sociales'], true)
-        ? url('/blog?tipo=' . $tipo)
-        : url('/blog');
+    return match ($tipo) {
+        'noticia' => url('/noticias'),
+        'opinion' => url('/editorial'),
+        'investigacion' => url('/investigacion'),
+        'redes_sociales' => url('/blog?tipo=redes_sociales'),
+        default => url('/blog'),
+    };
 }
 
 function fecha_larga_es(?string $date): string

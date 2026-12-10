@@ -13,6 +13,13 @@ $tipos = [
     'investigacion' => 'Investigación',
 ];
 
+$urlsTipo = [
+    '' => url('/blog'),
+    'noticia' => url('/noticias'),
+    'opinion' => url('/editorial'),
+    'investigacion' => url('/investigacion'),
+];
+
 $categorias = $categorias ?? [];
 
 $kicker = static function (object $post): string {
@@ -30,11 +37,11 @@ $pagina = (int) ($paginator['current_page'] ?? 1);
 $posts = $paginator['data'] ?? [];
 $baseListado = $categoria
     ? url('/categoria/' . $categoria->slug)
-    : ($tipoActual ? url('/blog/' . $tipoActual) : url('/blog'));
+    : ($urlsTipo[$tipoActual ?? ''] ?? url('/blog'));
 
 $h1 = $categoria ? (string) $categoria->nombre : ($tipos[$tipoActual ?? ''] ?? 'Todas');
 if (!$categoria && $tipoActual === null) {
-    $h1 = 'Últimas noticias';
+    $h1 = 'Todas las publicaciones';
 }
 
 $deck = $categoria && !empty($categoria->descripcion)
@@ -71,7 +78,7 @@ ob_start();
       <?php foreach ($tipos as $clave => $etiqueta): ?>
         <?php
           $activo = $clave === '' ? ($tipoActual === null && !$categoria) : $tipoActual === $clave;
-          $destino = $clave === '' ? url('/blog') : url('/blog/' . $clave);
+          $destino = $urlsTipo[$clave] ?? url('/blog');
         ?>
         <a href="<?= esc($destino) ?>" class="<?= $activo ? 'is-active' : '' ?>"<?= $activo ? ' aria-current="page"' : '' ?>><?= esc($etiqueta) ?></a>
       <?php endforeach; ?>

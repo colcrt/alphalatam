@@ -16,14 +16,44 @@ class BlogController
 {
     private const TIPOS = ['noticia', 'opinion', 'investigacion', 'redes_sociales'];
 
+    /** Pilares con URL limpia propia. */
+    private const PILARES = [
+        'noticia' => '/noticias',
+        'opinion' => '/editorial',
+        'investigacion' => '/investigacion',
+    ];
+
     public function index(?string $tipoRuta = null): void
     {
-        $page = max(1, (int) ($_GET['page'] ?? 1));
         $tipo = $tipoRuta ?: ($_GET['tipo'] ?? null);
 
         if (!is_string($tipo) || !in_array($tipo, self::TIPOS, true)) {
             $tipo = null;
         }
+
+        // Las URL antiguas /blog/{tipo} y /blog?tipo=... llevan al pilar.
+        if ($tipo !== null && isset(self::PILARES[$tipo])) {
+            $destino = url(self::PILARES[$tipo]);
+            $pagina = (int) ($_GET['page'] ?? 0);
+            if ($pagina > 1) {
+                $destino .= '?page=' . $pagina;
+            }
+            header('Location: ' . $destino, true, 301);
+            exit;
+        }
+
+        $this->listado($tipo);
+    }
+
+    /** Listado de un pilar (Noticias, Editorial, Investigación). */
+    public function pilar(string $tipo): void
+    {
+        $this->listado(isset(self::PILARES[$tipo]) ? $tipo : null);
+    }
+
+    private function listado(?string $tipo): void
+    {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
 
         $query = $this->base();
 

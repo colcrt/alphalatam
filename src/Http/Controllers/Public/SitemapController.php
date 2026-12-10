@@ -33,7 +33,10 @@ class SitemapController
             );
 
             $this->agregar($xml, $baseUrl . '/', $hoy, 'daily', '1.0');
-            $this->agregar($xml, $baseUrl . '/blog', $hoy, 'daily', '0.9');
+            $this->agregar($xml, $baseUrl . '/noticias', $hoy, 'daily', '0.9');
+            $this->agregar($xml, $baseUrl . '/editorial', $hoy, 'daily', '0.9');
+            $this->agregar($xml, $baseUrl . '/investigacion', $hoy, 'daily', '0.9');
+            $this->agregar($xml, $baseUrl . '/blog', $hoy, 'daily', '0.7');
 
             // Categorías del blog.
             try {

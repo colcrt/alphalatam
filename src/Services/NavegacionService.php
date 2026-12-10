@@ -43,9 +43,9 @@ class NavegacionService
 
         if ($salida === []) {
             $salida = [
-                ['nombre' => 'Noticias', 'url' => url('/blog/noticia'), 'slug' => 'noticias', 'tipo' => 'noticia'],
-                ['nombre' => 'Editorial', 'url' => url('/blog?tipo=opinion'), 'slug' => 'editorial', 'tipo' => 'opinion'],
-                ['nombre' => 'Investigación', 'url' => url('/blog?tipo=investigacion'), 'slug' => 'investigacion', 'tipo' => 'investigacion'],
+                ['nombre' => 'Noticias', 'url' => url('/noticias'), 'slug' => 'noticias', 'tipo' => 'noticia'],
+                ['nombre' => 'Editorial', 'url' => url('/editorial'), 'slug' => 'editorial', 'tipo' => 'opinion'],
+                ['nombre' => 'Investigación', 'url' => url('/investigacion'), 'slug' => 'investigacion', 'tipo' => 'investigacion'],
                 ['nombre' => 'Todas', 'url' => url('/blog'), 'slug' => 'ultimas', 'tipo' => null],
             ];
         }

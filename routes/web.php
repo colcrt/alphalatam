@@ -35,6 +35,17 @@ $router->get('/sitemap.xml', [new SitemapController(), 'index'])->name('sitemap.
 $router->get('/', [new HomeController(), 'index'])->name('home');
 $router->get('/buscar', [new BuscadorController(), 'index'])->name('buscador.index');
 
+// Pilares públicos con URL propia.
+$router->get('/noticias', function () {
+    return (new BlogController())->pilar('noticia');
+})->name('noticias');
+$router->get('/editorial', function () {
+    return (new BlogController())->pilar('opinion');
+})->name('editorial');
+$router->get('/investigacion', function () {
+    return (new BlogController())->pilar('investigacion');
+})->name('investigacion');
+
 $router->get('/blog', [new BlogController(), 'index'])->name('blog.index');
 $router->get('/blog/{tipo}', [new BlogController(), 'index'])->name('blog.tipo');
 $router->get('/blog/post/{slug}', [new BlogController(), 'show'])->name('blog.show');
