@@ -148,6 +148,14 @@ class BlogService
             $datos['contenido'] = $this->htmlSanitizer->sanitizar((string) ($datos['contenido'] ?? ''));
         }
 
+        // Publicar desde el formulario (cambio de estado) debe fijar la fecha,
+        // igual que crear() y publicar(); si no, la nota queda invisible para
+        // el sitemap y desordenada en portada y archivo.
+        if (($datos['status'] ?? $post->status) === 'publicado'
+            && empty($datos['published_at'] ?? $post->published_at)) {
+            $datos['published_at'] = date('Y-m-d H:i:s');
+        }
+
         $this->procesarArchivosAlGuardar($post, $datos);
 
         $post = $this->repositorio->actualizar($post, $datos);

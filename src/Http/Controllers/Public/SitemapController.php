@@ -61,7 +61,13 @@ class SitemapController
                 $posts = Connection::table('blog_posts')
                     ->where('status', 'publicado')
                     ->whereNull('deleted_at')
-                    ->where('published_at', '<=', date('Y-m-d H:i:s'))
+                    // Las notas publicadas sin fecha (importadas o publicadas
+                    // desde el formulario antes de este ajuste) también son
+                    // visibles en el sitio: se incluyen igual que el resto.
+                    ->whereRaw(
+                        '(published_at IS NULL OR published_at <= ?)',
+                        [date('Y-m-d H:i:s')]
+                    )
                     ->select('slug', 'updated_at')
                     ->orderByDesc('updated_at')
                     ->get();
