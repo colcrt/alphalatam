@@ -72,6 +72,49 @@ $temporadaNavidad = $diaTemporada >= 1208 || $diaTemporada <= 106;
     <span class="edition-sub">Edición Digital</span>
   </div>
   <div class="brand">
+    <?php if ($temporadaNavidad): ?>
+    <div class="brand-garland" aria-hidden="true">
+      <svg viewBox="0 0 300 58" focusable="false">
+        <path d="M8 6c70 8 214 8 284 0" fill="none" stroke="#4C5A6B" stroke-width="1" stroke-linecap="round"/>
+
+        <!-- Bola -->
+        <line x1="40" y1="4" x2="40" y2="20" stroke="#4C5A6B" stroke-width="1"/>
+        <circle cx="40" cy="20" r="1.3" fill="#E3AC45"/>
+        <rect x="36" y="20" width="8" height="3.4" rx="1" fill="#E3AC45"/>
+        <circle cx="40" cy="37" r="13" fill="#101C46"/>
+        <path d="M40 30.5l1.9 4.3 4.6.4-3.5 2.9 1.1 4.5-4.1-2.5-4.1 2.5 1.1-4.5-3.5-2.9 4.6-.4Z" fill="#E3AC45"/>
+
+        <!-- Árbol -->
+        <line x1="110" y1="4" x2="110" y2="19" stroke="#4C5A6B" stroke-width="1"/>
+        <circle cx="110" cy="19" r="1.3" fill="#E3AC45"/>
+        <path d="M110 36l-11 13h22Z" fill="#F5F7FA" stroke="#101C46" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M110 29l-8 10h16Z" fill="#F5F7FA" stroke="#101C46" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M110 23l-5.5 8h11Z" fill="#F5F7FA" stroke="#101C46" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M110 18l1.1 3.5 3.5 1.1-3.5 1.1-1.1 3.5-1.1-3.5-3.5-1.1 3.5-1.1Z" fill="#E3AC45"/>
+        <rect x="107.5" y="49" width="5" height="4" fill="#101C46"/>
+        <circle cx="105" cy="45" r="1.3" fill="#E3AC45"/>
+        <circle cx="115" cy="45" r="1.3" fill="#E3AC45"/>
+        <circle cx="110" cy="34" r="1.3" fill="#E3AC45"/>
+
+        <!-- Reno -->
+        <line x1="182" y1="4" x2="182" y2="19" stroke="#4C5A6B" stroke-width="1"/>
+        <circle cx="182" cy="19" r="1.3" fill="#E3AC45"/>
+        <path d="M179 24c-1-4-4-6-7-6 0 3 1.5 5.5 4 7M185 24c1-4 4-6 7-6 0 3-1.5 5.5-4 7" fill="none" stroke="#101C46" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M175 32c0-5 3-8 7-8s7 3 7 8c0 6-3 9-7 10.5-4-1.5-7-4.5-7-10.5Z" fill="#F5F7FA" stroke="#101C46" stroke-width="1.4"/>
+        <path d="M175 29c-3 .5-5-.5-6-2.5 2-1 5-.5 6 1.5ZM189 29c3 .5 5-.5 6-2.5-2-1-5-.5-6 1.5Z" fill="#F5F7FA" stroke="#101C46" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="178.5" cy="31.5" r="1.1" fill="#101C46"/>
+        <circle cx="185.5" cy="31.5" r="1.1" fill="#101C46"/>
+        <circle cx="182" cy="40.5" r="1.8" fill="#E3AC45"/>
+
+        <!-- Dulce en J -->
+        <line x1="252" y1="4" x2="252" y2="20" stroke="#4C5A6B" stroke-width="1"/>
+        <circle cx="252" cy="20" r="1.3" fill="#E3AC45"/>
+        <path d="M246 52V26a6 6 0 0 1 12 0v6" fill="none" stroke="#101C46" stroke-width="8" stroke-linecap="round"/>
+        <path d="M246 52V26a6 6 0 0 1 12 0v6" fill="none" stroke="#F5F7FA" stroke-width="6" stroke-linecap="round"/>
+        <path d="M246 52V26a6 6 0 0 1 12 0v6" fill="none" stroke="#E3AC45" stroke-width="6" stroke-dasharray="2.5 5"/>
+      </svg>
+    </div>
+    <?php endif; ?>
     <span class="brand-line">
       <a class="logo" href="<?= url('/') ?>" aria-label="AlphaLatam, inicio">AlphaLatam</a>
       <?php if ($temporadaNavidad): ?>
